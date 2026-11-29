@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Organic redox simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clear lab-bench instruction for 16–18 year olds; calm and exact
+   IDEA: a molecular-model board beside a flask of acidified dichromate
+   PICTURE: the displayed formula itself, re-forming step by step under curly arrows
+   COLOUR and TYPE: dichromate orange leads, Cr3+ green supports, oxygen red; Sora + Atkinson Hyperlegible
+   LAYOUT: orange header band with tabs; stage left, apparatus/side card right; readouts below */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121519);--ink:light-dark(#17191c,#eceef1);--mut:light-dark(#646b75,#9aa3ad);--line:light-dark(#e2e5e9,#2b3139);--pan:light-dark(#f5f6f8,#1a1f25);--or:light-dark(#d4560a,#ff8a3d);--gr:light-dark(#1f7f55,#4cc38a);--O:light-dark(#c4252c,#ff6b6b);--H:light-dark(#717984,#a9b2bc);--band:#ea7419}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+header{background:var(--band);color:#1d0e02;padding:22px 0 0}
+header .back{display:inline-block;margin:0 0 8px;font-weight:700;font-size:14px;color:#1d0e02;text-decoration:none}header .back:hover{text-decoration:underline}
+header h1{font-size:clamp(26px,3.6vw,40px)}
+header p{margin:6px 0 14px;font-size:16px;max-width:70ch}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:600 15px Sora,sans-serif;border:0;border-radius:10px 10px 0 0;padding:12px 16px;min-height:44px;background:rgba(255,255,255,.28);color:#1d0e02;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabs small{display:block;font:400 12px "Atkinson Hyperlegible",sans-serif;opacity:.8}
+button{font:inherit}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:flex-end;padding:18px 0 12px}
+.ctl .lbl{font-size:13px;color:var(--mut);margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;line-height:1.15;text-align:left}
+.chip small{display:block;font-size:12px;color:var(--mut)}
+.chip[aria-pressed=true]{border-color:var(--or);background:color-mix(in srgb,var(--or) 12%,var(--bg))}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;background:var(--bg);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{border:1.5px solid var(--line);border-radius:16px;background:var(--pan);position:relative;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}
+.stagetag{position:absolute;left:14px;top:10px;font:600 14px Sora,sans-serif;color:var(--mut)}
+.at{font:700 21px "Atkinson Hyperlegible",sans-serif;text-anchor:middle;dominant-baseline:central}
+.at.C{fill:var(--ink)}.at.H{fill:var(--H)}.at.O{fill:var(--O)}.at.rg{fill:var(--or)}.at.bp{fill:var(--mut);font-size:17px;font-style:italic}.at.no{fill:var(--O);font-size:30px}
+.lp.O{fill:var(--O)}.lp.H,.lp.rg{fill:var(--or)}.lp.C{fill:var(--ink)}
+.qq{font:700 15px sans-serif;fill:var(--or);text-anchor:middle;dominant-baseline:central}
+.bd{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+.halo{fill:color-mix(in srgb,var(--or) 14%,transparent);stroke:var(--or);stroke-width:1.5;stroke-dasharray:4 3}
+.arw{fill:none;stroke:var(--or);stroke-width:2.6;stroke-linecap:round;marker-end:url(#ah)}
+.ahd{fill:var(--or)}
+.arw.go{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.surf circle{fill:color-mix(in srgb,var(--mut) 55%,var(--pan))}.surf text{font:600 14px sans-serif;fill:var(--mut)}
+.player{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0}
+.pb{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:700}
+.pb.main{background:var(--or);border-color:var(--or);color:#fff;min-width:110px}
+.pb:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.dots button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--mut);font-size:13px;cursor:pointer;padding:0}
+.dots button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cap{font-size:17px;max-width:75ch;min-height:4.8em;margin:4px 0 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-bottom:18px}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg)}
+.card h3{font-size:15px;margin-bottom:8px;color:var(--mut);font-weight:600}
+.eq{padding:7px 10px;border-radius:8px;margin:4px 0;font-size:16px;transition:background .3s,opacity .3s}
+.eq.dim{opacity:.38}.eq.now{background:color-mix(in srgb,var(--or) 14%,transparent);font-weight:700}
+.eq small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.big{font:700 clamp(30px,5vw,44px)/1 Sora,sans-serif;white-space:nowrap}
+.track{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.track span{border:1.5px solid var(--line);border-radius:8px;padding:4px 8px;font-size:14px;white-space:nowrap}
+.track span.on{border-color:var(--or);font-weight:700}
+.track i{color:var(--mut);font-style:normal}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.bar div{height:14px;border-radius:7px;background:var(--line);position:relative}
+.bar b{position:absolute;inset:0 auto 0 0;border-radius:7px;background:var(--mut);transition:background .3s}
+.bar.on b{background:var(--or)}.bar.on{font-weight:700}
+.bar em{font-style:normal;text-align:right;white-space:nowrap}
+.side{border:1.5px solid var(--line);border-radius:16px;padding:14px;background:var(--bg)}
+.side h2{font-size:18px;margin-bottom:6px}
+.side p{font-size:15px;margin:8px 0 0}
+.app{width:100%;height:auto;display:block}
+.gl{fill:none;stroke:var(--ink);stroke-width:2}.tube{fill:none;stroke:var(--ink);stroke-width:13;stroke-linejoin:round}.tubei{fill:none;stroke:var(--bg);stroke-width:9;stroke-linejoin:round}
+.jk{fill:color-mix(in srgb,#5aa9e6 22%,var(--bg));stroke:var(--ink);stroke-width:2}
+.app text{font:13px "Atkinson Hyperlegible",sans-serif;fill:var(--ink)}
+.heat{fill:var(--or)}.ice{fill:color-mix(in srgb,#5aa9e6 30%,var(--bg));stroke:var(--mut)}
+.liq{transition:fill .6s}
+.swatch{display:flex;gap:10px;align-items:center;font-size:14px;margin-top:8px}
+.swatch b{width:22px;height:22px;border-radius:6px;display:inline-block;border:1px solid var(--line)}
+details{border-top:1.5px solid var(--line);padding:12px 0}
+details:last-of-type{border-bottom:1.5px solid var(--line)}
+summary{font:600 16px Sora,sans-serif;cursor:pointer;min-height:28px}
+details p,details li{max-width:75ch}
+.links{margin:6px 0 30px}
+.links h2{font-size:20px;margin:10px 0 6px}
+.note{font-size:13px;color:var(--mut);margin:0 0 6px}
+.lad{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:16px 0}
+.lc{border:1.5px solid var(--line);border-radius:14px;padding:10px;background:var(--pan);text-align:center}
+.lc svg{width:100%;height:150px}
+.lc h3{font-size:17px}.lc .big{font-size:34px;margin:6px 0}
+.lc p{font-size:13px;color:var(--mut);margin:4px 0 0}
+.nl{position:relative;height:74px;margin:10px 8px 4px}
+.nl .ax{position:absolute;left:0;right:0;top:30px;height:3px;background:linear-gradient(90deg,var(--gr),var(--or))}
+.nl span{position:absolute;top:0;transform:translateX(-50%);font-size:14px;white-space:nowrap;text-align:center}
+.nl span::after{content:"";display:block;width:12px;height:12px;border-radius:50%;background:var(--ink);margin:6px auto 0}
+.nl .tk{top:40px;color:var(--mut);font-size:13px}.nl .tk::after{display:none}
+[hidden]{display:none!important}
+footer{color:var(--mut);font-size:13px;padding:0 0 30px}
+@media(max-width:600px){.cap{font-size:16px}.dots{margin-left:0}.bar{grid-template-columns:7.5em minmax(0,1fr) 3.8em}}
+@media(prefers-reduced-motion:reduce){.arw.go{animation:none;stroke-dashoffset:0}.liq,.eq,.bar b{transition:none}}
+</style></head><body>
+<header><div class="wrap">
+<a class="back" href="../index.html#simulators">← Back to the Chemistry Hub</a>
+<h1>Oxidation and reduction of organic molecules</h1>
+<p>IB DP Chemistry · Reactivity 3.2.9–3.2.11. Choose a molecule, then step through the change in its functional group.</p>
+<div class="tabs" role="tablist">
+<button role="tab" data-m="ox" id="oxidation">Oxidation<small>R3.2.9 alcohols</small></button>
+<button role="tab" data-m="red" id="reduction">Reduction<small>R3.2.10 acids, ketones</small></button>
+<button role="tab" data-m="hyd" id="hydrogenation">Hydrogenation<small>R3.2.11 alkenes, alkynes</small></button>
+<button role="tab" data-m="lad" id="ladder">Oxidation-state ladder<small>S3.1 CH₄ → CO₂</small></button>
+</div></div></header>
+<main class="wrap">
+<div class="ctl" id="ctl">
+<div><div class="lbl" id="mlbl">Starting molecule</div><div class="chips" id="mols"></div></div>
+<div id="condw"><div class="lbl">Apparatus</div><div class="seg" id="cond"><button data-c="dist">Distillation</button><button data-c="ref">Reflux</button></div></div>
+</div>
+<section id="sim">
+<div class="grid">
+<div>
+<div class="stage"><span class="stagetag" id="tag"></span>
+<svg id="sv" viewBox="110 0 500 400" role="img" aria-label="Displayed formula of the selected molecule">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path class="ahd" d="M0,0L10,5L0,10z"/></marker></defs>
+<g id="surf" class="surf"></g><g id="mol"></g><g id="arr"></g></svg></div>
+<div class="player">
+<button class="pb" id="back">◀ Back</button><button class="pb main" id="play">▶ Play</button><button class="pb" id="next">Next ▶</button><button class="pb" id="reset">Restart</button>
+<div class="dots" id="dots"></div></div>
+<p class="cap" id="cap" aria-live="polite"></p>
+</div>
+<aside class="side" id="side"></aside>
+</div>
+<div class="cards"><div class="card"><h3>Equations</h3><div id="eqs"></div></div>
+<div class="card"><h3 id="osh">Oxidation state</h3><div id="os"></div></div>
+<div class="card" id="c3"></div></div>
+</section>
+<section id="lad" hidden>
+<h2 style="font-size:24px;margin-top:8px">How can oxidation states show these are in increasing order of oxidation?</h2>
+<p class="cap" style="min-height:0">Treat every bond to carbon as fully ionic: a bond to H gives carbon −1 (C is more electronegative), each bond to O gives +1 (O is more electronegative), and a bond to another C gives 0. Each step replaces C–H bonds with C–O bonds, so the oxidation state rises by 2.</p>
+<div class="nl" id="nl"></div>
+<div class="lad" id="ladg"></div>
+<p class="note">This is also the sequence the oxidation tab follows for methanol: CH₃OH → HCHO → HCOOH, and methanoic acid can be oxidised once more, to CO₂. Combustion jumps straight to CO₂ (+4) for every carbon.</p>
+</section>
+<section class="links" id="links"></section>
+<footer>The curly arrows show a simplified electron-flow picture to make the bond changes visible. Names and formulas of specific oxidising and reducing agents, and the mechanisms, are not assessed (IB Chemistry guide, first assessment 2025). Boiling points are approximate, at 1 atm.</footer>
+</main>
+<script>
+{
+const MI='−',SP=74,CY=215,OFF={1:[0],2:[-3.5,3.5],3:[-6,0,6]};
+const $=s=>document.querySelector(s),f=v=>Math.round(v*10)/10;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sub=s=>s.replace(/(\d+)/g,'<sub>$1</sub>');
+const fm=s=>{const m=s.match(/^(\d+)(?=[A-Z\[(])(.*)$/);return m?m[1]+sub(m[2]):sub(s)};
+const eqH=(l,r)=>l.map(fm).join(' + ')+' → '+r.map(fm).join(' + ');
+const fos=v=>v>0?'+'+v:v<0?MI+(-v):'0';
+const OX=[
+{k:'p',n:1,nm:['methanol','methanal','methanoic acid'],f:['CH3OH','HCHO','HCOOH'],bp:[65,-19,101]},
+{k:'p',n:2,nm:['ethanol','ethanal','ethanoic acid'],f:['CH3CH2OH','CH3CHO','CH3COOH'],bp:[78,20,118]},
+{k:'p',n:3,nm:['propan-1-ol','propanal','propanoic acid'],f:['CH3CH2CH2OH','CH3CH2CHO','CH3CH2COOH'],bp:[97,48,141]},
+{k:'p',n:4,nm:['butan-1-ol','butanal','butanoic acid'],f:['CH3CH2CH2CH2OH','CH3CH2CH2CHO','CH3CH2CH2COOH'],bp:[117,75,164]},
+{k:'s',n:3,nm:['propan-2-ol','propanone'],f:['CH3CH(OH)CH3','CH3COCH3'],bp:[82,56]},
+{k:'s',n:4,nm:['butan-2-ol','butanone'],f:['CH3CH(OH)CH2CH3','CH3COCH2CH3'],bp:[99,80]},
+{k:'t',n:3,nm:['2-methylpropan-2-ol'],f:['(CH3)3COH'],bp:[82]}];
+const RED=[
+{k:'a',n:1,nm:['methanoic acid','methanal','methanol'],f:['HCOOH','HCHO','CH3OH']},
+{k:'a',n:2,nm:['ethanoic acid','ethanal','ethanol'],f:['CH3COOH','CH3CHO','CH3CH2OH']},
+{k:'a',n:3,nm:['propanoic acid','propanal','propan-1-ol'],f:['CH3CH2COOH','CH3CH2CHO','CH3CH2CH2OH']},
+{k:'a',n:4,nm:['butanoic acid','butanal','butan-1-ol'],f:['CH3CH2CH2COOH','CH3CH2CH2CHO','CH3CH2CH2CH2OH']},
+{k:'k',n:3,nm:['propanone','propan-2-ol'],f:['CH3COCH3','CH3CH(OH)CH3']},
+{k:'k',n:4,nm:['butanone','butan-2-ol'],f:['CH3COCH2CH3','CH3CH(OH)CH2CH3']}];
+const HYD=[
+{n:2,cc:[2],nm:['ethene','ethane'],f:['CH2=CH2','CH3CH3']},
+{n:3,cc:[2,1],nm:['propene','propane'],f:['CH2=CHCH3','CH3CH2CH3']},
+{n:4,cc:[1,2,1],nm:['but-2-ene','butane'],f:['CH3CH=CHCH3','CH3CH2CH2CH3']},
+{n:2,cc:[3],nm:['ethyne','ethene','ethane'],f:['HC≡CH','CH2=CH2','CH3CH3']},
+{n:3,cc:[3,1],nm:['propyne','propene','propane'],f:['HC≡CCH3','CH2=CHCH3','CH3CH2CH3']},
+{n:4,cc:[1,3,1],nm:['but-2-yne','but-2-ene','butane'],f:['CH3C≡CCH3','CH3CH=CHCH3','CH3CH2CH2CH3']}];
+const KIND={p:'primary',s:'secondary',t:'tertiary',a:'carboxylic acid',k:'ketone'};
+
+/* ---------- molecule building ---------- */
+const mk=()=>({A:{},B:{}});
+const bkey=(a,b)=>[a,b].sort().join('|');
+const addB=(M,a,b,o)=>{M.B[bkey(a,b)]={a,b,o}};
+const X=(M,ex=[],xb=[])=>{const N={A:{...M.A},B:{...M.B}};ex.forEach(a=>N.A[a.id]={...a});xb.forEach(([a,b,o])=>addB(N,a,b,o));return N};
+const fx=(n,i)=>300-(n-1)*SP/2+i*SP;
+const DIR={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
+function build(n,over={}){const M=mk();
+ for(let i=0;i<n;i++){const id='c'+i,Xp=fx(n,i);M.A[id]={el:'C',x:Xp,y:CY};if(i)addB(M,'c'+(i-1),id,1);
+  const s={u:'H',d:'H'};if(i==0)s.l='H';if(i==n-1)s.r='H';Object.assign(s,over[i]||{});
+  for(const k in s){const v=s[k];if(!v)continue;const[dx,dy]=DIR[k],o=typeof v=='string'?{el:v}:v,aid=o.id||id+k,ax=Xp+dx*64,ay=CY+dy*64;
+   M.A[aid]={el:o.el||'C',x:ax,y:ay,q:o.q,lab:o.lab,cls:o.cls};addB(M,id,aid,o.o||1);
+   if(o.h){const hid=typeof o.h=='string'?o.h:aid+'h';M.A[hid]={el:'H',x:ax+dx*50,y:ay+dy*50};addB(M,aid,hid,1)}}}
+ return M}
+function hpos(i,n,c){if(i>0&&i<n-1)return[[0,-60],[0,60]].slice(0,c);const s=i==0?-1:1;
+ return c==3?[[0,-60],[0,60],[60*s,0]]:c==2?[[34*s,-52],[34*s,52]]:c==1?[[60*s,0]]:[]}
+const hcount=(cc,n,i)=>4-((i?cc[i-1]:0)+(i<n-1?cc[i]:0));
+function hbuild(n,cc,cy){const M=mk();
+ for(let i=0;i<n;i++){const id='c'+i,Xp=fx(n,i);M.A[id]={el:'C',x:Xp,y:cy};if(i)addB(M,'c'+(i-1),id,cc[i-1]);
+  hpos(i,n,hcount(cc,n,i)).forEach(([dx,dy],k)=>{M.A[`c${i}h${k}`]={el:'H',x:Xp+dx,y:cy+dy};addB(M,id,`c${i}h${k}`,1)})}
+ return M}
+function osC(M,id){let v=0;for(const k in M.B){const b=M.B[k];if(b.a!=id&&b.b!=id)continue;const o=M.A[b.a==id?b.b:b.a];if(!o||o.g)continue;if(o.el=='H')v-=b.o;else if(o.el=='O')v+=b.o}return v}
+function ihd(M){let C=0,H=0;for(const id in M.A){const a=M.A[id];if(a.el=='C')C++}
+ for(const k in M.B){const b=M.B[k],x=M.A[b.a],y=M.A[b.b];if((x.el=='H'&&y.el=='C')||(y.el=='H'&&x.el=='C'))H++}return (2*C+2-H)/2}
+
+/* ---------- scenario frames ---------- */
+function oxFrames(m,cond){
+ const n=m.n,F=m.k=='p'?n-1:1,C='c'+F,Fx=fx(n,F),fr=[],foc=[C],lab=m.k=='p'?'C-1':'C-2';
+ const O1={el:'O',h:true},O2={el:'O',o:2},ox={id:'ox',el:'[O]',cls:'rg',x:Fx+110,y:CY-110};
+ const no={id:'no',el:'×',cls:'no',x:Fx+30,y:CY-32};
+ const P=(o)=>fr.push({focus:foc,lab,...o});
+ const arO=[{f:{b:[C,C+'u']},t:{a:'ox'},s:-1},{f:{b:[C+'d',C+'dh']},t:{b:[C,C+'d']},s:-1}];
+ const remTxt='The oxidising agent removes two hydrogens: one from the carbon and one from the O–H. In this simplified electron-flow picture, the C–H electron pair leaves with the H (as H⁻) to the oxidant, and the O–H electrons move in to make the C=O π bond (releasing H⁺). Equations write the oxidising agent as [O].';
+ if(m.k=='t'){const al=build(n,{1:{u:{lab:'CH₃'},d:O1}});
+  P({m:al,key:['tertiary alcohol',m.nm[0]],e:0,p:0,cap:`<b>2-methylpropan-2-ol</b> is a <b>tertiary alcohol</b>: the carbon bearing –OH is bonded to three other carbons and to no hydrogen.`});
+  P({m:X(al,[ox,no]),e:0,p:0,cap:`<b>No reaction</b> under the same conditions. There is no H on C-2 to remove, so C=O cannot form without breaking a C–C bond. The dichromate stays orange — a quick way to tell a tertiary alcohol from a primary or secondary one.`});return fr}
+ const al=build(n,{[F]:{d:O1}});
+ P({m:al,key:[KIND[m.k]+' alcohol',m.nm[0]],e:0,p:0,cap:m.k=='p'?`<b>${m.nm[0]}</b> is a <b>primary alcohol</b>: the carbon bearing –OH (C-1) also carries ${n==1?'three':'two'} H atoms. A C–H on that carbon is what makes oxidation possible.`:`<b>${m.nm[0]}</b> is a <b>secondary alcohol</b>: the carbon bearing –OH (C-2) has two carbon neighbours and one H.`});
+ P({m:X(al,[ox]),ar:arO,e:0,p:0,cap:remTxt});
+ const al2=build(n,{[F]:{u:{el:'H',id:C+'u',g:1},d:O2}});
+ al2.A[C+'u']={el:'H',x:Fx+110,y:CY-110,g:1};al2.A[C+'dh']={el:'H',x:Fx+50,y:CY+150,g:1};
+ const w1={id:'w1',el:'H₂O',cls:'bp',x:Fx+110,y:CY-110};
+ if(m.k=='s'){P({m:X(al2,[w1]),key:['ketone',m.nm[1]],e:0,p:1,cap:`<b>${m.nm[1]}</b> (a ketone) forms. Distillation or reflux gives the same product, because a ketone cannot be oxidised further under these conditions.`});
+  const k2=build(n,{[F]:{u:null,d:O2}});
+  P({m:X(k2,[ox,no]),e:0,p:1,cap:`No further oxidation: the carbonyl carbon now has <b>no H</b> to remove. Going further would mean breaking a C–C bond, which this oxidising agent does not do.`});return fr}
+ const ald=build(n,{[F]:{u:null,d:O2}});
+ P({m:X(al2,[w1]),key:['aldehyde',m.nm[1]],e:0,p:cond=='dist'?1:.5,cap:`<b>${m.nm[1]}</b> (an aldehyde) forms. `+(cond=='dist'?`With <b>distillation</b> it boils off as soon as it forms (bp about ${m.bp[1]} °C — the lowest of the three, because aldehyde molecules cannot hydrogen-bond to each other) and is collected before it can be oxidised further.`:`Under <b>reflux</b> the aldehyde vapour condenses and drips back into the hot oxidising mixture, so it keeps reacting.`)});
+ if(cond=='dist')return fr;
+ const hyd=build(n,{[F]:{u:{el:'O',id:'wo',h:'woh'},d:O1}});
+ P({m:X(ald,[{id:'wo',el:'O',x:Fx,y:CY-150},{id:'woh',el:'H',x:Fx-38,y:CY-174},{id:'wh',el:'H',x:Fx+38,y:CY-174}],[['wo','woh',1],['wo','wh',1]]),
+  ar:[{f:{lp:'wo'},t:{a:C},s:-1},{f:{b:[C,C+'d']},t:{a:C+'d'},s:-1}],e:1,p:.5,cap:`In the hot aqueous mixture, water adds across the C=O: a lone pair on the water O attacks the δ+ carbonyl carbon and the π electrons move onto the carbonyl O.`});
+ const ox2={id:'ox2',el:'[O]',cls:'rg',x:Fx+150,y:CY-70};
+ P({m:X(hyd,[ox2,{id:'wh',el:'H',q:'+',x:Fx+80,y:CY-170}]),ar:[{f:{b:[C,C+'r']},t:{a:'ox2'},s:-1},{f:{b:[C+'d',C+'dh']},t:{b:[C,C+'d']},s:-1}],e:1,p:.5,
+  cap:`After proton transfer this is a <b>hydrate</b> — two –OH groups on one carbon. It still has a C–H on C-1, so it is oxidised just like the alcohol was: H⁻ to the oxidant, O–H electrons form C=O.`});
+ const acid=build(n,{[F]:{u:{el:'O',id:'wo',h:'woh'},r:null,d:O2}});
+ acid.A[C+'r']={el:'H',x:Fx+150,y:CY-70,g:1};acid.A[C+'dh']={el:'H',x:Fx+50,y:CY+150,g:1};
+ P({m:X(acid,[{id:'w2',el:'H₂O',cls:'bp',x:Fx+150,y:CY-70}]),key:['carboxylic acid',m.nm[2]],e:2,p:1,
+  cap:`<b>${m.nm[2]}</b> (a carboxylic acid). `+(n==1?`Methanoic acid is unusual: it still has a C–H, so it can be oxidised once more, to CO₂ and H₂O.`:`C-1 now has no H, so oxidation stops here.`)+` Overall the primary alcohol has used 2[O].`});
+ return fr}
+function redFrames(m){
+ const n=m.n,F=m.k=='a'?n-1:1,C='c'+F,Fx=fx(n,F),fr=[],foc=[C],lab=m.k=='a'?'C-1':'C-2';
+ const P=o=>fr.push({focus:foc,lab,...o});
+ const hyAt=(id,x,y)=>({id,el:'H',q:MI,cls:'rg',x,y});
+ const att=(h)=>[{f:{lp:h},t:{a:C},s:1},{f:{b:[C,C+'d']},t:{a:C+'d'},s:1}];
+ let hu='hy1';
+ if(m.k=='a'){
+  const acid=build(n,{[F]:{u:{el:'O',h:true},r:null,d:{el:'O',o:2}}});
+  P({m:acid,key:['carboxylic acid',m.nm[0]],e:0,cap:`<b>${m.nm[0]}</b>: the carboxyl carbon has three bonds to oxygen. Reduction adds hydrogen in two stages, <b>via the aldehyde</b>.`});
+  P({m:X(acid,[hyAt('hy1',Fx+150,CY)]),ar:att('hy1'),e:0,cap:`A <b>hydride ion, H⁻</b>, is a hydrogen atom carrying a lone pair. It acts as a nucleophile: the pair attacks the δ+ carbonyl carbon, and the C=O π electrons move onto oxygen.`});
+  const tet=build(n,{[F]:{u:{el:'O',h:true},r:{el:'H',id:'hy1',cls:'rg'},d:{el:'O',q:MI}}});
+  P({m:tet,ar:[{f:{lp:C+'d'},t:{b:[C,C+'d']},s:-1},{f:{b:[C,C+'u']},t:{a:C+'u'},s:1}],e:0,cap:`The intermediate collapses: an O⁻ lone pair re-forms C=O and the C–OH bond breaks, pushing out OH⁻ (which ends up as H₂O).`});
+  const ald=build(n,{[F]:{u:null,r:{el:'H',id:'hy1',cls:'rg'},d:{el:'O',o:2}}});
+  P({m:X(ald,[{id:C+'u',el:'O',q:MI,x:Fx+70,y:CY-140},{id:C+'uh',el:'H',x:Fx+120,y:CY-140}],[[C+'u',C+'uh',1]]),key:['aldehyde',m.nm[1]],e:0,cap:`<b>${m.nm[1]}</b> (an aldehyde) is the intermediate. Aldehydes are reduced more readily than acids, so it reacts on straight away rather than being isolated.`});
+  P({m:X(ald,[hyAt('hy2',Fx,CY-150)]),ar:att('hy2'),e:1,cap:`A second hydride ion attacks the carbonyl carbon of the aldehyde; the π electrons move onto oxygen.`});
+  hu='hy2';
+ }else{
+  const ket=build(n,{[F]:{u:null,d:{el:'O',o:2}}});
+  P({m:ket,key:['ketone',m.nm[0]],e:0,cap:`<b>${m.nm[0]}</b> (a ketone): the carbonyl carbon has two carbon neighbours. Reduction takes one stage.`});
+  P({m:X(ket,[hyAt('hy1',Fx,CY-150)]),ar:att('hy1'),e:0,cap:`A <b>hydride ion, H⁻</b> — a hydrogen atom carrying a lone pair — attacks the δ+ carbonyl carbon as a nucleophile; the π electrons move onto oxygen.`});
+ }
+ const top={el:'H',id:hu,cls:'rg'},ri=m.k=='a'?{el:'H',id:'hy1',cls:'rg'}:undefined,ee=m.k=='a'?1:0;
+ const ov=d=>{const o={u:top,d};if(ri)o.r=ri;return{[F]:o}};
+ const alk=build(n,ov({el:'O',q:MI}));
+ P({m:X(alk,[{id:'hp',el:'H',q:'+',cls:'rg',x:Fx+85,y:CY+135}]),ar:[{f:{lp:C+'d'},t:{a:'hp'},s:-1}],e:ee,cap:`This gives an <b>alkoxide ion</b> (O⁻). Its lone pair picks up H⁺ from water or dilute acid added afterwards.`});
+ const alc=build(n,ov({el:'O',h:'hp'}));alc.A.hp.cls='rg';
+ P({m:alc,key:[m.k=='a'?'primary alcohol':'secondary alcohol',m.nm[m.k=='a'?2:1]],e:m.k=='a'?2:0,cap:`<b>${m.nm[m.k=='a'?2:1]}</b> — a ${m.k=='a'?'primary':'secondary'} alcohol. Each C=O reduced uses 2[H]: an H⁻ adds to carbon and an H⁺ to oxygen. The orange H atoms are the ones that were added.`});
+ return fr}
+function hydFrames(m){const n=m.n,fr=[];let cc=[...m.cc],st=0;
+ while(true){const k=cc.findIndex(o=>o>1);if(k<0)break;const mx=fx(n,k)+SP/2,h1=`c${k}h${hcount(cc,n,k)}`,h2=`c${k+1}h${hcount(cc,n,k+1)}`,foc=['c'+k,'c'+(k+1)],P=o=>fr.push({focus:foc,lab:'C=C',...o});
+  const H=(x1,x2,y)=>[{id:h1,el:'H',cls:'rg',x:x1,y},{id:h2,el:'H',cls:'rg',x:x2,y}];
+  P({m:X(hbuild(n,cc,140),H(mx-17,mx+17,302),[[h1,h2,1]]),key:st?null:[cc[k]==3?'alkyne':'alkene',m.nm[0]],e:st,cap:st?`With more H₂, a second molecule adds across the remaining C=C double bond.`:`<b>${m.nm[0]}</b> and H₂ meet a hot <b>nickel catalyst</b> (about 150 °C; platinum or palladium also work).`});
+  P({m:X(hbuild(n,cc,250),H(mx-64,mx+64,346)),e:st,cap:`Both adsorb onto the metal surface. The H–H bond breaks, leaving H atoms bonded to the surface, and the π bond interacts with the metal.`});
+  const c2=[...cc];c2[k]--;
+  const add=hbuild(n,c2,250);add.A[h1].cls=add.A[h2].cls='rg';
+  P({m:add,e:st,cap:`An H atom adds to each carbon of the multiple bond, using up one π bond. No curly arrows here: this happens on the catalyst surface, not by an electrophilic mechanism.`});
+  const des=hbuild(n,c2,140);des.A[h1].cls=des.A[h2].cls='rg';
+  P({m:des,key:[c2[k]>1?'alkene':'alkane',m.nm[st+1]],e:st,cap:`<b>${m.nm[st+1]}</b> leaves the surface. Two H atoms gained, so the degree of unsaturation falls by 1.`+(c2[k]>1?` One π bond still remains.`:``)});
+  cc=c2;st++}
+ if(st>1)fr[fr.length-1].e=2;
+ return fr}
+
+/* ---------- rendering ---------- */
+const R=a=>(a.lab||a.el).length>1?18:11;
+const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+const lerp=(a,b,t)=>a+(b-a)*t;
+function atomsAt(M0,M1,t){const out={},ids=new Set([...(M0?Object.keys(M0.A):[]),...Object.keys(M1.A)]);
+ for(const id of ids){const a=M0&&M0.A[id],b=M1.A[id];
+  if(a&&b)out[id]={...(t<.5?a:b),x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),op:lerp(a.g?0:1,b.g?0:1,t)};
+  else if(b)out[id]={...b,op:b.g?0:t};else out[id]={...a,op:a.g?0:1-t}}
+ return out}
+const lpN=a=>a.el=='O'?2+(a.q==MI)-(a.q=='+'):(a.el=='H'&&a.q==MI?1:0);
+const adiff=(x,y)=>{let d=Math.abs(x-y)%(2*Math.PI);return d>Math.PI?2*Math.PI-d:d};
+const CAND=[...Array(12)].map((_,i)=>i*Math.PI/6);
+function pickLP(id,a,at,M,n){
+ const fixed=[];for(const k in M.B){const b=M.B[k];if(b.a!=id&&b.b!=id)continue;const o=at[b.a==id?b.b:b.a];if(o&&!o.g)fixed.push(Math.atan2(o.y-a.y,o.x-a.x))}
+ if(!fixed.length){let cx=0,cy=0,c=0;for(const k in at)if(at[k].el=='C'){cx+=at[k].x;cy+=at[k].y;c++}return[Math.atan2(cy/c-a.y,cx/c-a.x)]}
+ if(a.q)fixed.push(-Math.PI/4);
+ let best=null,bs=-1;
+ const rec=(start,ch)=>{if(ch.length==n){const all=[...fixed,...ch];let mn=9;for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++)mn=Math.min(mn,adiff(all[i],all[j]));if(mn>bs+1e-6){bs=mn;best=[...ch]}return}
+  for(let i=start;i<CAND.length;i++){ch.push(CAND[i]);rec(i+1,ch);ch.pop()}};
+ rec(0,[]);return best}
+let LAST={},LP={};
+function render(M0,M1,t,focus){const at=atomsAt(M0,M1,t);let s='';LP={};
+ for(const id of focus||[]){const a=at[id];if(a)s+=`<circle class="halo" cx="${f(a.x)}" cy="${f(a.y)}" r="22"/>`}
+ const keys=new Set([...(M0?Object.keys(M0.B):[]),...Object.keys(M1.B)]);
+ for(const k of keys){const p=M0&&M0.B[k],q=M1.B[k],bd=q||p,a=at[bd.a],b=at[bd.b];if(!a||!b)continue;
+  const base=Math.min(a.op,b.op),o0=p?p.o:0,o1=q?q.o:0,sets=o0==o1?[[o1,1]]:[[o0,1-t],[o1,t]];
+  const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,ra=R(a),rb=R(b);if(L<ra+rb+3)continue;
+  const x1=a.x+ux*ra,y1=a.y+uy*ra,x2=b.x-ux*rb,y2=b.y-uy*rb;
+  for(const[o,w]of sets){if(!o||w*base<=.01)continue;for(const off of OFF[o])s+=`<line class="bd" x1="${f(x1-uy*off)}" y1="${f(y1+ux*off)}" x2="${f(x2-uy*off)}" y2="${f(y2+ux*off)}" opacity="${f(w*base*100)/100}"/>`}}
+ for(const id in at){const a=at[id];if(a.op<=.01)continue;const cls=a.cls||a.el;
+  s+=`<g opacity="${f(a.op*100)/100}"><text class="at ${cls}" x="${f(a.x)}" y="${f(a.y)}">${a.lab||a.el}</text>`;
+  if(a.q)s+=`<text class="qq" x="${f(a.x+R(a)+1)}" y="${f(a.y-R(a)-1)}">${a.q}</text>`;
+  const n=lpN(a);if(n){const d=pickLP(id,a,at,t<.5&&M0?M0:M1,n);LP[id]=d;
+   for(const g of d){const c=Math.cos(g),si=Math.sin(g),cx=a.x+c*17,cy=a.y+si*17;s+=`<circle class="lp ${cls}" cx="${f(cx-si*4)}" cy="${f(cy+c*4)}" r="2.1"/><circle class="lp ${cls}" cx="${f(cx+si*4)}" cy="${f(cy-c*4)}" r="2.1"/>`}}
+  s+='</g>'}
+ LAST=at;$('#mol').innerHTML=s}
+function arrows(fr){if(!fr.ar){$('#arr').innerHTML='';return}const at=LAST;
+ const raw=p=>p.b?mid(at[p.b[0]],at[p.b[1]]):p.m?mid(at[p.m[0]],at[p.m[1]]):at[p.a||p.lp];
+ const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+ const u=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1;return{x:dx/L,y:dy/L}};
+ $('#arr').innerHTML=fr.ar.map((ar,i)=>{const P=raw(ar.f),Q=raw(ar.t),L=Math.hypot(Q.x-P.x,Q.y-P.y)||1,px=-(Q.y-P.y)/L,py=(Q.x-P.x)/L,k=ar.s*Math.max(34,L*.42);
+  const C={x:(P.x+Q.x)/2+px*k,y:(P.y+Q.y)/2+py*k};let S,E;
+  if(ar.f.lp){const a=at[ar.f.lp],ang=Math.atan2(C.y-a.y,C.x-a.x),ds=LP[ar.f.lp]||[ang];let g=ds[0];for(const d of ds)if(adiff(d,ang)<adiff(g,ang))g=d;S={x:a.x+Math.cos(g)*22,y:a.y+Math.sin(g)*22}}
+  else{const v=u(P,C);S={x:P.x+v.x*5,y:P.y+v.y*5}}
+  if(ar.t.a){const a=at[ar.t.a],v=u(a,C),r=R(a)+8;E={x:a.x+v.x*r,y:a.y+v.y*r}}else{const v=u(Q,C);E={x:Q.x+v.x*7,y:Q.y+v.y*7}}
+  return`<path class="arw${reduce?'':' go'}" pathLength="1" style="animation-delay:${i*.45}s" d="M${f(S.x)} ${f(S.y)}Q${f(C.x)} ${f(C.y)} ${f(E.x)} ${f(E.y)}"/>`}).join('')}
+
+/* ---------- side panels ---------- */
+const ORc=[232,112,26],GRc=[47,143,90];
+const mixc=p=>`rgb(${ORc.map((v,i)=>Math.round(v+(GRc[i]-v)*p)).join(',')})`;
+const DIST=`<svg class="app" viewBox="0 0 330 290" aria-label="Distillation apparatus"><defs><clipPath id="cpD"><circle cx="70" cy="205" r="40"/></clipPath></defs>
+<rect x="28" y="206" width="84" height="42" clip-path="url(#cpD)" class="liq"/><circle cx="70" cy="205" r="40" class="gl"/>
+<path class="tube" d="M70 167V108L253 194"/><path class="tubei" d="M70 168V108L253 194"/>
+<g transform="translate(108,126) rotate(25.2)"><rect x="0" y="-16" width="130" height="32" rx="8" class="jk"/><path class="gl" d="M14 -16v-13M116 16v13"/></g>
+<rect x="61" y="80" width="18" height="12" rx="2" fill="var(--mut)"/><path d="M70 40V104" stroke="var(--ink)" stroke-width="3"/><circle cx="70" cy="106" r="4" fill="var(--O)"/>
+<rect x="34" y="250" width="72" height="12" rx="3" class="heat"/><text x="70" y="281" text-anchor="middle">heat</text>
+<rect x="226" y="222" width="76" height="44" rx="4" class="ice"/><path class="gl" d="M255 200v16a24 24 0 1 0 14 0v-16"/>
+<text x="82" y="44">thermometer at</text><text x="82" y="60">side-arm level</text>
+<text x="128" y="96">water out</text><text x="152" y="222">water in</text><text x="264" y="284" text-anchor="middle">ice-cooled receiver</text></svg>`;
+const REF=`<svg class="app" viewBox="0 0 330 290" aria-label="Reflux apparatus"><defs><clipPath id="cpR"><circle cx="165" cy="205" r="40"/></clipPath></defs>
+<rect x="123" y="206" width="84" height="42" clip-path="url(#cpR)" class="liq"/><circle cx="165" cy="205" r="40" class="gl"/>
+<path class="tube" d="M165 167V18"/><path class="tubei" d="M165 168V18"/>
+<rect x="145" y="40" width="40" height="108" rx="8" class="jk"/><path class="gl" d="M185 134h16M185 54h16"/>
+<circle cx="152" cy="232" r="3" fill="var(--ink)"/><circle cx="176" cy="236" r="3" fill="var(--ink)"/>
+<rect x="129" y="250" width="72" height="12" rx="3" class="heat"/><text x="165" y="281" text-anchor="middle">heat</text>
+<text x="206" y="138">water in</text><text x="206" y="58">water out</text><text x="176" y="14">open top: never sealed</text>
+<text x="20" y="88">vapour condenses</text><text x="20" y="104">and drips back</text><path class="gl" d="M118 104q16 4 24 -8" marker-end="url(#ah)"/>
+<text x="20" y="232" text-anchor="start">anti-bumping</text><text x="20" y="248">granules</text></svg>`;
+function sidePanel(){const s=$('#side');
+ if(S.mode=='ox'){const d=S.cond=='dist';
+  s.innerHTML=`<h2>${d?'Distillation':'Reflux'}</h2>${d?DIST:REF}<div class="swatch"><b id="swb"></b><span id="swt"></span></div>
+  <p>${d?'The aldehyde has the lowest boiling point in the mixture, so it vaporises as it forms, condenses in the sloping condenser and is collected cold — removed from the oxidising agent before it can react again.':'The vertical condenser returns every vapour to the hot flask, so the volatile aldehyde cannot escape and is oxidised all the way to the carboxylic acid. Heating for longer is possible without losing material.'}</p>`}
+ else if(S.mode=='red')s.innerHTML=`<h2>The hydride ion, H⁻</h2><svg class="app" viewBox="0 0 300 120"><text class="at rg" x="150" y="62" style="font-size:54px">H</text><circle class="lp H" cx="104" cy="56" r="4"/><circle class="lp H" cx="104" cy="70" r="4"/><text class="qq" x="186" y="28" style="font-size:30px">−</text></svg>
+  <p>A hydrogen atom with two electrons (1s²). That lone pair makes it a nucleophile: it attacks the δ+ carbon of C=O and becomes the new C–H bond. The oxygen then gains H⁺, so each C=O takes 2[H].</p>
+  <p class="note">Typical hydride sources are LiAlH₄ (strong enough for acids) and NaBH₄ (aldehydes and ketones) — named for context only; not assessed.</p>`;
+ else s.innerHTML=`<h2>Degree of unsaturation</h2><div class="big" id="ihd" style="font-size:64px;margin:10px 0"></div><p>Index of hydrogen deficiency = (2C + 2 − H) ÷ 2. Each H₂ added removes one π bond and lowers it by 1.</p><p class="note">Conditions: H₂ with Ni at about 150 °C (or Pt/Pd). Used, for example, to harden vegetable oils into spreads.</p>`}
+const LINKS={
+ox:`<h2>Linking questions</h2>
+<details><summary>Structure 3.2 — why does distillation separate the aldehyde?</summary><p>Alcohols and carboxylic acids have –OH groups and hydrogen-bond between molecules (acids also form hydrogen-bonded dimers). Aldehydes have a polar C=O but no O–H, so only dipole–dipole forces and London forces act between their molecules. The aldehyde therefore boils well below both the alcohol it came from and the acid it would become.</p></details>
+<details><summary>Reactivity 1.3 — combustion vs oxidation of an alcohol</summary><p>Combustion breaks every C–C and C–H bond: every carbon goes to CO₂ (+4), e.g. C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O. Controlled oxidation with an oxidising agent keeps the carbon skeleton and changes only the functional-group carbon, by +2 per step.</p></details>
+<details><summary>AHL Structure 3.1 — why is there a colour change?</summary><p>Orange Cr₂O₇²⁻ contains Cr(+6), which is 3d⁰: its colour comes from charge transfer, not d–d transitions. It is reduced to Cr³⁺ (+3, 3d³). In [Cr(H₂O)₆]³⁺ the ligands split the partly filled 3d orbitals; electrons absorb visible light moving between them, and the complement is seen as green. Half-equation: Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → 2Cr³⁺ + 7H₂O.</p></details>
+<details><summary>Why tertiary alcohols resist oxidation</summary><p>Oxidation forms C=O by removing an H from the carbon that carries –OH. A tertiary carbon has none; making C=O would mean breaking a C–C bond, which needs far harsher conditions.</p></details>`,
+red:`<h2>Linking questions</h2>
+<details><summary>Structure 3.1 — oxidation states of carbon in reduction</summary><p>Reduction lowers the oxidation state of the functional carbon: in ethanoic acid C-1 is +3, in ethanal +1 and in ethanol −1. Ketone → secondary alcohol is +2 → 0. Open the oxidation-state ladder tab for CH₄, CH₃OH, HCHO, HCOOH and CO₂.</p></details>
+<details><summary>Why is reduction the reverse of oxidation?</summary><p>Oxidation removes H⁻ from carbon and H⁺ from oxygen ([O] takes 2H). Reduction puts them back: H⁻ to carbon, then H⁺ to oxygen (2[H]). Compare the arrows in the two tabs.</p></details>`,
+hyd:`<h2>Linking questions</h2>
+<details><summary>Reactivity 3.4 — why is this reduction, when adding Br₂ or HBr is electrophilic addition?</summary><p>The two labels describe different things. "Reduction" describes what happens to the carbon: adding H₂ lowers its oxidation state (ethene C −2 → ethane C −3) — the oxidation-state card shows it. "Electrophilic addition" describes a mechanism: an electrophile such as Br₂ or HBr is attacked by the π electrons. Hydrogenation does not go by that mechanism; it happens on a metal surface. Adding Br₂ actually raises the carbon's oxidation state (−2 → −1), so classification depends on whether you are looking at redox change or at mechanism.</p></details>
+<details><summary>Alkyne to alkene to alkane</summary><p>A triple bond has two π bonds, so it can take two H₂: one gives the alkene, a second gives the alkane. Which product you get depends on how much H₂ (and which catalyst) is used.</p></details>`};
+
+/* ---------- state + UI ---------- */
+const S={mode:'ox',sel:{ox:1,red:1,hyd:0},cond:'dist'};let FR=[],EQ=[],cur=0,anim=0,playing=false,timer=0;
+function eqList(){const m=list()[S.sel[S.mode]];
+ if(S.mode=='ox'){if(m.k=='t')return[{h:fm(m.f[0])+' + [O] → no reaction',s:'no H on the C–OH carbon'}];
+  const e=[{h:eqH([m.f[0],'[O]'],[m.f[1],'H2O']),s:m.k=='p'?'alcohol → aldehyde':'alcohol → ketone'}];
+  if(m.k=='p'&&S.cond=='ref')e.push({h:eqH([m.f[1],'[O]'],[m.f[2]]),s:'aldehyde → carboxylic acid'},{h:eqH([m.f[0],'2[O]'],[m.f[2],'H2O']),s:'overall, under reflux'});
+  else if(m.k=='p')e.push({h:eqH([m.f[1],'[O]'],[m.f[2]]),s:'needs reflux — avoided here by distilling the aldehyde off',x:1});return e}
+ if(S.mode=='red'){if(m.k=='k')return[{h:eqH([m.f[0],'2[H]'],[m.f[1]]),s:'ketone → secondary alcohol'}];
+  return[{h:eqH([m.f[0],'2[H]'],[m.f[1],'H2O']),s:'carboxylic acid → aldehyde'},{h:eqH([m.f[1],'2[H]'],[m.f[2]]),s:'aldehyde → primary alcohol'},{h:eqH([m.f[0],'4[H]'],[m.f[2],'H2O']),s:'overall'}]}
+ const e=[{h:eqH([m.f[0],'H2'],[m.f[1]]),s:'Ni catalyst, heat'}];
+ if(m.nm.length>2)e.push({h:eqH([m.f[1],'H2'],[m.f[2]]),s:'second H₂'},{h:eqH([m.f[0],'2H2'],[m.f[2]]),s:'overall'});return e}
+const list=()=>S.mode=='ox'?OX:S.mode=='red'?RED:HYD;
+function setup(){const m=list()[S.sel[S.mode]];
+ FR=S.mode=='ox'?oxFrames(m,S.cond):S.mode=='red'?redFrames(m):hydFrames(m);EQ=eqList();
+ $('#surf').innerHTML=S.mode=='hyd'?[...Array(19)].map((_,i)=>`<circle cx="${i*40}" cy="388" r="19"/>`).join('')+`<text x="122" y="360">Ni catalyst surface</text>`:'';
+ $('#dots').innerHTML=FR.map((_,i)=>`<button aria-label="Step ${i+1}">${i+1}</button>`).join('');
+ [...$('#dots').children].forEach((b,i)=>b.onclick=()=>{stop();go(i,Math.abs(i-cur)>1)});
+ sidePanel();cur=0;stop();go(0,true)}
+function go(j,instant){if(j<0||j>=FR.length)return;const from=FR[cur].m,to=FR[j].m;cancelAnimationFrame(anim);$('#arr').innerHTML='';
+ const fin=()=>{arrows(FR[j]);if(playing){if(j<FR.length-1)timer=setTimeout(()=>go(j+1),FR[j].ar?3200:2200);else stop()}};
+ if(instant||reduce||j==cur){render(null,to,1,FR[j].focus);fin()}
+ else{const t0=performance.now(),step=n=>{const t=Math.min(1,(n-t0)/800);render(from,to,ease(t),FR[j].focus);if(t<1)anim=requestAnimationFrame(step);else fin()};anim=requestAnimationFrame(step)}
+ cur=j;info()}
+function info(){const fr=FR[cur],m=list()[S.sel[S.mode]];
+ $('#cap').innerHTML=fr.cap;$('#tag').textContent=`Step ${cur+1} of ${FR.length}`;
+ [...$('#dots').children].forEach((b,i)=>b.classList.toggle('on',i==cur));
+ $('#back').disabled=cur==0;$('#next').disabled=cur==FR.length-1;
+ const last=cur==FR.length-1;
+ $('#eqs').innerHTML=EQ.map((e,i)=>`<div class="eq ${e.x?'dim':i<fr.e?'':i==fr.e||(last&&i==EQ.length-1&&EQ.length>2)?'now':'dim'}">${e.h}<small>${e.s}</small></div>`).join('');
+ const keys=FR.map((f,i)=>({f,i})).filter(o=>o.f.key);let ki=0;keys.forEach((o,n)=>{if(o.i<=cur)ki=n});
+ if(S.mode=='hyd'){const [a,b]=fr.focus;$('#osh').textContent='Oxidation state of the two carbons';
+  $('#os').innerHTML=`<div class="big">${fos(osC(fr.m,a))}, ${fos(osC(fr.m,b))}</div><p class="note">Adding H₂ lowers both: reduction.</p><div class="track">${keys.map((o,n)=>`${n?'<i>→</i>':''}<span class="${n==ki?'on':''}">${o.f.key[1]} ${fos(osC(o.f.m,a))}</span>`).join('')}</div>`;
+  $('#c3').innerHTML=`<h3>Formula</h3><div class="big" style="font-size:28px">${fm(m.f[Math.min(ki,m.f.length-1)])}</div><p class="note">Alkene/alkyne + H₂ → fewer π bonds</p>`;
+  const ih=$('#ihd');if(ih)ih.textContent=ihd(fr.m);return}
+ const c=fr.focus[0];$('#osh').textContent=`Oxidation state of ${fr.lab} (highlighted)`;
+ $('#os').innerHTML=`<div class="big">${fos(osC(fr.m,c))}</div><div class="track">${keys.map((o,n)=>`${n?'<i>→</i>':''}<span class="${n==ki?'on':''}">${o.f.key[0]} ${fos(osC(o.f.m,c))}</span>`).join('')}</div>`;
+ if(S.mode=='ox'){const mn=-30,mx=170;
+  $('#c3').innerHTML=`<h3>Boiling points (approx.)</h3>`+m.nm.map((nm,i)=>`<div class="bar ${i==ki?'on':''}"><span>${nm}</span><div><b style="width:${Math.max(3,(m.bp[i]-mn)/(mx-mn)*100)}%"></b></div><em>${m.bp[i]} °C</em></div>`).join('')+`<p class="note">${m.k=='p'?'The aldehyde boils lowest: no hydrogen bonding between its molecules.':'Alcohol molecules hydrogen-bond; the carbonyl compound cannot.'}</p>`;
+  const p=fr.p||0,sw=$('#swb');document.querySelectorAll('.liq').forEach(e=>e.style.fill=mixc(p));
+  if(sw){sw.style.background=mixc(p);$('#swt').textContent=p==0?'Orange: Cr₂O₇²⁻ (Cr +6) unchanged':p<1?'Turning green as Cr₂O₇²⁻ is reduced to Cr³⁺':'Green: Cr³⁺ (Cr +3) formed'}}
+ else $('#c3').innerHTML=`<h3>Formula</h3><div class="big" style="font-size:28px">${fm(m.f[Math.min(ki,m.f.length-1)])}</div><p class="note">${ki==0?'Starting compound':'After '+ki*2+'[H]'}</p>`}
+function stop(){playing=false;clearTimeout(timer);$('#play').textContent='▶ Play'}
+$('#play').onclick=()=>{if(playing)return stop();if(cur==FR.length-1)go(0,true);playing=true;$('#play').textContent='❚❚ Pause';timer=setTimeout(()=>go(cur+1),600)};
+$('#next').onclick=()=>{stop();go(cur+1)};$('#back').onclick=()=>{stop();go(cur-1)};$('#reset').onclick=()=>{stop();go(0,true)};
+document.addEventListener('keydown',e=>{if(S.mode=='lad'||e.target.closest('input,select,textarea'))return;if(e.key=='ArrowRight'){stop();go(cur+1)}if(e.key=='ArrowLeft'){stop();go(cur-1)}});
+function chips(){const L=list();$('#mlbl').textContent=S.mode=='hyd'?'Unsaturated compound':'Starting molecule';
+ $('#mols').innerHTML=L.map((m,i)=>`<button class="chip" aria-pressed="${i==S.sel[S.mode]}" data-i="${i}">${m.nm[0]}<small>${S.mode=='hyd'?(m.cc.includes(3)?'alkyne':'alkene'):KIND[m.k]}</small></button>`).join('');
+ [...$('#mols').children].forEach(b=>b.onclick=()=>{S.sel[S.mode]=+b.dataset.i;chips();setup()})}
+document.querySelectorAll('#cond button').forEach(b=>b.onclick=()=>{S.cond=b.dataset.c;condUI();setup()});
+const condUI=()=>document.querySelectorAll('#cond button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==S.cond));
+function mode(md){S.mode=md;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m==md));
+ const lad=md=='lad';$('#sim').hidden=lad;$('#lad').hidden=!lad;$('#ctl').hidden=lad;$('#condw').hidden=md!='ox';
+ $('#links').innerHTML=LINKS[md]||'';stop();if(!lad){chips();setup()}}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{try{history.replaceState(null,'','#'+b.id)}catch(e){}mode(b.dataset.m)});
+/* ladder */
+const LAD=[['CH₄','methane',build(1)],['CH₃OH','methanol',build(1,{0:{d:{el:'O',h:true}}})],['HCHO','methanal',build(1,{0:{u:null,d:{el:'O',o:2}}})],['HCOOH','methanoic acid',build(1,{0:{u:{el:'O',h:true},r:null,d:{el:'O',o:2}}})],['CO₂','carbon dioxide',build(1,{0:{u:null,d:null,l:{el:'O',o:2},r:{el:'O',o:2}}})]];
+$('#ladg').innerHTML=LAD.map(([fo,nm,M])=>{render(null,M,1,[]);const xs=Object.values(M.A).map(a=>a.x),ys=Object.values(M.A).map(a=>a.y);
+ const x0=M.A.c0.x-125,y0=M.A.c0.y-128,w=250,h=212;
+ let nH=0,nO=0;for(const k in M.B){const b=M.B[k];if(b.a!='c0'&&b.b!='c0')continue;const o=M.A[b.a=='c0'?b.b:b.a];if(o.el=='H')nH+=b.o;if(o.el=='O')nO+=b.o}
+ return`<div class="lc"><svg viewBox="${x0} ${y0} ${w} ${h}">${$('#mol').innerHTML}</svg><h3>${fo}</h3><div class="big">${fos(osC(M,'c0'))}</div><p>${nm}</p><p>${nH} bonds to H × (−1) + ${nO} bonds to O × (+1)</p></div>`}).join('');
+$('#mol').innerHTML='';
+$('#nl').innerHTML='<div class="ax"></div>'+[-4,-2,0,2,4].map((v,i)=>`<span style="left:${(v+4)/8*100}%">${LAD[i][0]}</span><span class="tk" style="left:${(v+4)/8*100}%">${fos(v)}</span>`).join('');
+condUI();const h=(location.hash||'').slice(1),tb=document.getElementById(h);mode(tb&&tb.dataset.m?tb.dataset.m:'ox');
+}
+</script></body></html>
