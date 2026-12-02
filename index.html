@@ -20,6 +20,9 @@
   • Notes:            ["Title", link, "Checklist" | "Notes" | "Worksheet" | "Practical"]
   • Mock papers:      ["Paper name", "link"]  (leave link "" = coming soon)
   • Simulators:       ["Title", "simulators/file.html", "Topic", "What it does", "images/picture.jpg"]
+  • Blooket games:    ["R2.2", "Game name", "SL" | "HL", "homework link", "2027-11-12"]
+                      The last item is the homework due date (year-month-day).
+                      After that date the card greys out and says "Link expired".
 
   Save, then re-upload (or press Commit on GitHub). Done.
   =====================================================================
@@ -61,8 +64,8 @@
   .stat b{font-family:var(--display);font-size:1rem;margin-right:4px}
   /* nav */
   nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-  nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px 20px;scrollbar-width:none}
-  nav a{display:inline-flex;align-items:center;gap:7px;color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:999px;white-space:nowrap;font-weight:600;font-size:.93rem}
+  nav .wrap{display:flex;gap:2px;overflow-x:auto;padding:8px 20px;scrollbar-width:none}
+  nav a{display:inline-flex;align-items:center;gap:5px;color:var(--muted);text-decoration:none;padding:8px 9px;border-radius:999px;white-space:nowrap;font-weight:600;font-size:.88rem}
   nav a .ic{font-size:1.05rem}
   nav a:hover{background:var(--accent-soft);color:var(--accent)}
   nav a.active{background:var(--accent);color:#fff}
@@ -136,6 +139,10 @@
   .lbcard td.n,.lbcard th.n{text-align:right;white-space:nowrap}
   .lbcard td.r{width:3em;font-family:var(--display);font-weight:800;color:var(--accent)}
   .lbcard tr.top1 td.r{color:#b45309}
+  .bkt{display:flex;flex-direction:column;gap:8px}
+  .bkt h3{display:flex;align-items:baseline;gap:8px;margin:0}
+  .bkt .until{font-size:.82rem;color:var(--muted)}
+  .bkt.gone{opacity:.6}
   .mock{display:flex;flex-direction:column;gap:8px}
   .mock .lvl{font-size:.72rem;font-weight:800;letter-spacing:.06em;padding:2px 9px;border-radius:999px;align-self:flex-start}
   .mock .lvl.SL{background:var(--struct-soft);color:var(--struct)} .mock .lvl.HL{background:var(--hl-soft);color:var(--hl)}
@@ -163,6 +170,7 @@
   <a href="#mocks"><span class="ic">📄</span>Mock papers</a>
   <a href="#simulators"><span class="ic">🧪</span>Simulators</a>
   <a href="#dive"><span class="ic">🤿</span>Chem Dive</a>
+  <a href="#blooket"><span class="ic">🎮</span>Blooket</a>
 </div></nav>
 
 <main class="wrap">
@@ -227,6 +235,12 @@
         <div id="diveLB"><p class="small">Loading…</p></div>
       </div>
     </div>
+  </section>
+
+  <section id="blooket">
+    <h2>Blooket games</h2>
+    <p class="lead">Revision games for each topic. Press Play, type a nickname and pick a game mode. You don't need a Blooket account. Each game stays open until the date on its card.</p>
+    <div id="blooketList"></div>
   </section>
 </main>
 <footer id="foot"></footer>
@@ -531,6 +545,10 @@ const SIMS = [
   ["Organic Redox", "simulators/organic-redox.html", "R3.2 Electron transfer reactions: organic oxidation and reduction", "Oxidise primary, secondary and tertiary alcohols with distillation or reflux, reduce carboxylic acids and ketones with hydride ions, and hydrogenate alkenes and alkynes on a nickel surface. Step through each change with curly arrows, equations, the oxidation state of carbon and the dichromate colour change.", "images/organic-redox.jpg", D("1vNBo00V6xl6QN9HLEnFfH25L6ywhTFJOums0coDAuVw")],
   ["Coloured Complexes", "simulators/ligand-field.html", "S3.1 The periodic table: transition elements (HL)", "Choose a period 4 transition metal ion, its oxidation state and a ligand. See white light pass through a 3D space-filling model of the complex, watch the d orbitals split and an electron jump across Δₒ, and use the data-booklet colour wheel to link the colour absorbed to the colour seen.", "images/ligand-field.jpg", "simulators/worksheets/ligand-field.html"]
 ];
+/* ---------- BLOOKET GAMES ---------- ["Topic code", "Game name", "SL" or "HL", "homework link", "open until (year-month-day)"] */
+const BLOOKETS = [
+  ["R2.2", "Rate", "SL", "https://play.blooket.com/play?hwId=6b0faa4e05d8a79397c0725d", "2027-11-12"]
+];
 /* =====================================================================
    END OF EDIT AREA. You don't need to change anything below this line.
    ===================================================================== */
@@ -546,7 +564,7 @@ function thisWeek(rows){ const now=new Date(); let wk=0;
   for(const r of rows){ if(typeof r==="string") continue; wk++; const st=new Date(r[0]+"T00:00:00"); if(now>=st && now<new Date(st.getTime()+7*864e5)) return {wk,topic:r[1]||"To be confirmed",a:r[2]==="A"}; }
   return null; }
 /* tabs */
-const tabs = ["schedule","notes","slides","practice","mocks","simulators","dive"];
+const tabs = ["schedule","notes","slides","practice","mocks","simulators","dive","blooket"];
 function showTab(){
   const t = tabs.includes(location.hash.slice(1)) ? location.hash.slice(1) : "schedule";
   tabs.forEach(id => $("#"+id).classList.toggle("active", id===t));
@@ -636,6 +654,19 @@ $("#simList").innerHTML = SIMS.map(s => `<div class="simcard"><a class="thumb" h
   document.querySelectorAll("#lbSeg button").forEach(b=>b.onclick=()=>load(b.dataset.l));
   let loaded=false; const go=()=>{ if(location.hash==="#dive"&&!loaded){loaded=true;load("SL");} };
   addEventListener("hashchange",go); go();
+})();
+
+/* blooket */
+(function(){
+  const order = ["S1","S2","S3","R1","R2","R3"], unit = c => { const i=order.indexOf(c.split(".")[0]); return i<0?99:i; };
+  const num = c => (c.split(".")[1]||"").padStart(3,"0");
+  const list = BLOOKETS.slice().sort((a,b) => unit(a[0])-unit(b[0]) || num(a[0]).localeCompare(num(b[0])) || a[1].localeCompare(b[1]));
+  const today = new Date(); today.setHours(0,0,0,0);
+  const card = b => { const end = new Date(b[4]+"T23:59:59"), gone = b[4] && end < today;
+    return `<div class="card bkt${gone?" gone":""}"><h3>${chip(b[0])}${esc(b[1])}${b[2]==="HL"?'<span class="badge b-hl">HL</span>':""}</h3>${
+      b[4]?`<span class="until">${gone?"Link expired":"Open until "+fmtDate(b[4])}</span>`:""}${
+      gone?`<span class="btn off">Link expired</span>`:`<a class="btn" href="${b[3]}" target="_blank" rel="noopener">▶ Play</a>`}</div>`; };
+  $("#blooketList").innerHTML = list.length ? `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${list.map(card).join("")}</div>` : `<p class="small">No games yet. Check back soon.</p>`;
 })();
 </script>
 </body>
