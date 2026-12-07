@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intern at the Island Genetics Lab · G10 Inheritance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--ink:#14212b;--muted:#5b6672;--bg:#f4f6f8;--card:#fff;--line:#e2e7ec;--accent:#0f766e;--accent-2:#0b4f6c;--soft:#e3f4f1;
+  --good:#15803d;--good-soft:#e7f6ec;--bad:#b91c1c;--bad-soft:#fdecec;--amber:#b45309;--amber-soft:#fff6e6;--hl:#7c3aed;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;--shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.06)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;font-size:16px}
+header{color:#fff;padding:16px 20px 18px;background:radial-gradient(900px 300px at 85% -20%,rgba(94,234,212,.35),transparent 60%),linear-gradient(135deg,#0b4f6c 0%,#0f766e 60%,#139a8c 100%)}
+.hw{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
+.back{display:inline-block;font-weight:600;font-size:13px;color:#cdeee9;text-decoration:none;margin-bottom:4px}.back:hover{color:#fff}
+.eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+h1{margin:2px 0 0;font-family:var(--display);font-weight:800;font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.1;letter-spacing:-.02em}
+.rep{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:8px 14px;text-align:right;min-width:170px}
+.rep .l{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.rep .v{font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1.1}
+.rep .who{font-size:.8rem;opacity:.9}
+.layout{max-width:1100px;margin:0 auto;padding:22px 20px 60px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}aside{order:2}}
+aside .card{padding:12px}
+.cases{list-style:none;margin:0;padding:0}
+.cases li{display:flex;gap:10px;align-items:center;padding:8px 8px;border-radius:10px;font-size:.9rem;color:var(--muted)}
+.cases li .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.8rem;background:#eef2f6;flex-shrink:0}
+.cases li.done{color:var(--ink)} .cases li.done .n{background:var(--good);color:#fff}
+.cases li.cur{background:var(--soft);color:var(--ink);font-weight:600} .cases li.cur .n{background:var(--accent);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:var(--shadow);margin-bottom:16px}
+@media(max-width:600px){.card{padding:18px 16px}.layout{padding:16px 12px 50px}}
+h2{font-family:var(--display);font-size:1.6rem;margin:0 0 4px;letter-spacing:-.01em}
+h3{margin:0 0 8px;font-size:1.05rem}
+.kicker{font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.msg{display:flex;gap:12px;background:#f8fafb;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
+.msg .av{width:40px;height:40px;border-radius:50%;background:var(--accent-2);color:#fff;display:grid;place-items:center;font-size:1.3rem;flex-shrink:0}
+.msg .from{font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:2px}
+.msg p{margin:.35em 0}
+.task{background:var(--amber-soft);border:1px dashed #f0b45b;border-radius:12px;padding:10px 14px;margin:12px 0;font-size:.95rem}
+.task b{color:var(--amber)}
+.q{font-size:1.08rem;font-weight:600;margin:16px 0 10px}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;color:var(--ink);transition:border-color .15s,background .15s,transform .1s}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--soft)}
+.opt:active:not(:disabled){transform:scale(.99)}
+.opt:disabled{cursor:default;opacity:.55}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft);opacity:1}
+.opt.right{border-color:var(--good);background:var(--good-soft);opacity:1}
+.fb{border-radius:12px;padding:12px 16px;margin-top:14px;animation:fade .25s ease}
+.fb.bad{background:var(--bad-soft);border:1px solid #f3b7b7}
+.fb.good{background:var(--good-soft);border:1px solid #a7dcb7}
+.fb .t{font-weight:800;margin-bottom:4px}
+.fb.bad .t{color:var(--bad)} .fb.good .t{color:var(--good)}
+.fb p{margin:.3em 0}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.btn{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 20px;cursor:pointer;background:var(--accent);color:#fff;margin-top:14px}
+.btn:hover{background:var(--accent-2)}
+.btn.ghost{background:#fff;color:var(--muted);border:1px solid var(--line)}
+.btn.ghost:hover{background:#f3f5f7}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text]{font:inherit;padding:10px 14px;border:2px solid var(--line);border-radius:12px;width:100%;max-width:360px}
+input[type=text]:focus{outline:none;border-color:var(--accent)}
+.prog{height:6px;background:#eef2f6;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.small{font-size:.86rem;color:var(--muted)}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(1.6rem,6vw,2.4rem);font-weight:800;letter-spacing:.06em;background:#13202d;color:#5eead4;border-radius:14px;padding:14px 20px;display:inline-block;margin:8px 0}
+table.res{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:10px}
+table.res th,table.res td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}
+table.res th{font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+.data{border-collapse:collapse;margin:8px 0;font-size:.95rem}
+.data td,.data th{border:1px solid var(--line);padding:6px 12px;text-align:left}
+.data th{background:#f8fafb}
+svg.ped{width:100%;max-width:520px;height:auto;display:block;margin:8px auto}
+.confirm{display:none;margin-top:8px}
+.confirm.on{display:block}
+</style>
+</head>
+<body>
+<header><div class="hw">
+  <div>
+    <a class="back" href="../index.html#g10">← Chemistry Hub · Grade 10 work</a>
+    <div class="eyebrow">Grade 10 Science · Inheritance</div>
+    <h1>Intern at the Island Genetics Lab</h1>
+  </div>
+  <div class="rep" id="rep"></div>
+</div></header>
+
+<div class="layout">
+  <aside>
+    <div class="card"><div class="kicker" style="margin:2px 6px 8px">Your cases</div><ul class="cases" id="caseList"></ul>
+      <div style="padding:6px 6px 0"><button class="btn ghost" id="resetBtn" style="margin-top:6px;font-size:.8rem;padding:6px 12px">Start again</button>
+      <div class="confirm" id="resetConfirm"><p class="small" style="margin:6px 0">This wipes your progress and score. Are you sure?</p><div class="row"><button class="btn" id="resetYes" style="margin:0;font-size:.8rem;padding:6px 12px;background:var(--bad)">Yes, wipe it</button><button class="btn ghost" id="resetNo" style="margin:0;font-size:.8rem;padding:6px 12px">Cancel</button></div></div></div>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<script>
+/* =====================================================================
+   G10 INHERITANCE ADVENTURE
+   Scoring: each question gives 10 points if right first time,
+   5 points if right on the second try, 0 after that.
+   Teacher check: open this page with #verify on the end of the address.
+   ===================================================================== */
+const S=(b,x)=>`${b}<sup>${x}</sup>`;
+const IA=S("I","A"), IB=S("I","B"), XB=S("X","B"), Xb=S("X","b"), CR=S("C","R"), CW=S("C","W");
+const BOSS="Dr Nok, Lab Director";
+
+const CASES=[
+/* ---------------- CASE 1 ---------------- */
+{t:"Mendel's notebook", ic:"📓",
+ intro:`<p>Welcome to the Island Genetics Lab, intern! Your first job is a strange one. A copy of Gregor Mendel's pea notebook got wet in the monsoon and half the words have run.</p><p>Rebuild the missing parts so we can put it back in the library. Mendel used letters for alleles: <b>T</b> = tall (dominant), <b>t</b> = short (recessive).</p>`,
+ steps:[
+ {q:`The notebook says: "I crossed a true-breeding tall plant (TT) with a true-breeding short plant (tt). All of the F1 plants were ______."`,
+  task:`<b>Case file 1.1:</b> Draw the Punnett square for TT × tt.`,
+  o:[["tall",1,`Every F1 plant gets one T from the tall parent and one t from the short parent, so they are all Tt. T is dominant, so they all look tall.`],
+     ["short",0,`Look at your Punnett square. Every offspring receives a T from the tall parent. Can any of them be short?`],
+     ["3 tall : 1 short",0,`3:1 comes from crossing two heterozygous plants (Tt × Tt). These parents are TT and tt, so check what gametes each can make.`],
+     ["medium height, a blend of the two",0,`Mendel's big discovery was that traits do NOT blend. Alleles stay separate. Which allele is dominant here?`]]},
+ {q:`The next smudged line: "The F1 plants have the genotype Tt. Because their two alleles are different, they are ______."`,
+  o:[["heterozygous",1,`Hetero = different. Tt has two different alleles. TT and tt are homozygous (homo = same).`],
+     ["homozygous",0,`Homo means "same". Are the alleles in Tt the same?`],
+     ["recessive",0,`"Recessive" describes an allele (t), not a whole genotype. Look for the word that means "two different alleles".`],
+     ["a phenotype",0,`Tt is written in allele letters, so it is a genotype. The phenotype is what you can see (tall).`]]},
+ {q:`"I let the F1 plants self-pollinate. In the F2 I counted 787 tall plants and 277 short plants." Which ratio is this closest to?`,
+  task:`<b>Case file 1.3:</b> Divide 787 by 277 and show your working. Then draw the Tt × Tt Punnett square.`,
+  o:[["3 : 1",1,`787 ÷ 277 ≈ 2.8, which is close to 3. Tt × Tt gives TT, Tt, Tt, tt: three tall to one short. Real data is never perfect, which is why Mendel counted so many plants.`],
+     ["1 : 1",0,`1:1 would need about the same number of tall and short. 787 is much bigger than 277. Divide them.`],
+     ["9 : 3 : 3 : 1",0,`That ratio needs FOUR phenotypes (two traits at once). Here there are only two phenotypes, tall and short.`],
+     ["1 : 2 : 1",0,`1:2:1 is a genotype ratio (TT : Tt : tt). Mendel could only see phenotypes, and TT and Tt both look tall.`]]},
+ {q:`Last line, almost unreadable: "Of the tall F2 plants, the fraction that are heterozygous (Tt) is ______."`,
+  task:`<b>Case file 1.4:</b> Circle the tall plants in your Tt × Tt square. How many of them are Tt?`,
+  o:[["2/3",1,`Three of the four boxes are tall: TT, Tt, Tt. Two of those three are Tt, so 2/3 of the tall plants are hidden carriers of short.`],
+     ["1/2",0,`1/2 of ALL the F2 are Tt. But the question only asks about the TALL plants. Count only those boxes.`],
+     ["3/4",0,`3/4 of the F2 are tall. Now look only inside the tall plants: how many are Tt?`],
+     ["1/4",0,`1/4 is the fraction that are tt (short). Re-read the question: it asks about tall plants that are Tt.`]]}
+ ],
+ outro:`Notebook restored! Mendel's ideas still hold: alleles come in pairs, separate into gametes, and one allele can hide another.`},
+
+/* ---------------- CASE 2 ---------------- */
+{t:"The mystery seed", ic:"🌱",
+ intro:`<p>A collector has sent us a pea plant with <b>purple flowers</b>. Purple (<b>P</b>) is dominant to white (<b>p</b>). She wants to sell its seeds as "pure purple", but she does not know if the plant is <b>PP</b> or <b>Pp</b>.</p><p>You can't tell by looking. You need an experiment.</p>`,
+ steps:[
+ {q:`Which plant should you cross the mystery plant with?`,
+  o:[["A white-flowered plant (pp)",1,`Correct: this is a <b>test cross</b>. The pp plant can only give p alleles, so any white offspring prove the mystery plant was carrying a hidden p.`],
+     ["Another purple plant",0,`Another purple plant could be PP or Pp too, so you'd have two unknowns. Choose a plant whose genotype you know for certain.`],
+     ["A PP purple plant",0,`Think it through: a PP parent gives every offspring a P, so ALL the offspring will be purple whatever the mystery plant is. You learn nothing.`],
+     ["Nothing, just look at the flowers more closely",0,`PP and Pp look exactly the same: that's what dominant means. You need a cross.`]]},
+ {q:`Before planting, predict: if the mystery plant is <b>Pp</b>, what will the offspring of Pp × pp look like?`,
+  task:`<b>Case file 2.2:</b> Draw TWO Punnett squares: PP × pp and Pp × pp.`,
+  o:[["About half purple, half white (1 : 1)",1,`Pp makes P and p gametes, pp makes only p. Offspring: Pp, Pp, pp, pp. That's 1 purple : 1 white.`],
+     ["All purple",0,`That is what PP × pp gives. Check your Pp × pp square: can any box be pp?`],
+     ["3 purple : 1 white",0,`3:1 is Pp × Pp. Here the other parent is pp, so look at your square again.`],
+     ["All white",0,`Any offspring that gets a P from the mystery plant will be purple. Check the square.`]]},
+ {q:`The results arrive: <b>22 purple</b> and <b>24 white</b> offspring. What is the genotype of the mystery plant?`,
+  o:[["Pp",1,`White offspring are pp, so the mystery plant must have given a p allele. A plant with purple flowers and a p allele is Pp. The collector cannot sell these as "pure purple".`],
+     ["PP",0,`If the plant were PP, could it give any offspring a p allele? Where did the white plants come from?`],
+     ["pp",0,`The mystery plant has purple flowers, so it must have at least one P.`],
+     ["We can't tell",0,`We can! White offspring (pp) need a p from BOTH parents. What does that tell you about the mystery plant?`]]},
+ {q:`The collector has a second purple plant. Its test cross gives <b>51 purple and 0 white</b>. What is your report?`,
+  o:[["It is almost certainly PP",1,`With no white offspring out of 51, it is very likely PP. If it were Pp, you would expect about 25 white plants.`],
+     ["It is definitely Pp",0,`A Pp plant would give about half white offspring. Did any white ones appear?`],
+     ["It is pp",0,`pp plants have white flowers. This plant is purple.`],
+     ["The experiment failed",0,`The experiment worked fine. "All purple" is a result. What does it tell you?`]]}
+ ],
+ outro:`The collector now knows which plant is true-breeding. That's what a test cross is for: crossing an unknown with a homozygous recessive to reveal hidden alleles.`},
+
+/* ---------------- CASE 3 ---------------- */
+{t:"Two traits at once", ic:"🫛",
+ intro:`<p>A seed company wants to look at two pea traits at the same time.</p><p><b>Y</b> = yellow seeds (dominant), <b>y</b> = green<br><b>R</b> = round seeds (dominant), <b>r</b> = wrinkled</p><p>They start with plants that are heterozygous for both: <b>YyRr</b>.</p>`,
+ steps:[
+ {q:`First, which gametes can a YyRr plant make?`,
+  task:`<b>Case file 3.1:</b> Use FOIL (First, Outer, Inner, Last) to list the gametes.`,
+  o:[["YR, Yr, yR, yr",1,`Each gamete gets ONE allele of each gene. With independent assortment, all four combinations are equally likely.`],
+     ["Yy and Rr",0,`A gamete carries only ONE allele of each gene, never two of the same gene. Yy has two alleles of the seed-colour gene.`],
+     ["YR and yr only",0,`That would only happen if the genes were stuck together (linked). For genes on different chromosomes, Y can go with r too.`],
+     ["Y, y, R, r",0,`Each gamete needs one allele for EACH gene, so every gamete has two letters: one Y-type and one R-type.`]]},
+ {q:`YyRr × YyRr gives offspring in the famous ratio 9 : 3 : 3 : 1. What kind of ratio is this?`,
+  task:`<b>Case file 3.2:</b> Draw the 4 × 4 Punnett square. Shade each phenotype a different colour.`,
+  o:[["A phenotype ratio",1,`9 yellow round : 3 yellow wrinkled : 3 green round : 1 green wrinkled. These are what you can SEE, so it's a phenotype ratio. (There are 9 different genotypes hidden inside it.)`],
+     ["A genotype ratio",0,`Count the different genotypes in your 4 × 4 square. There are nine of them (YYRR, YYRr, YyRr ...), not four. The 9:3:3:1 groups are things you can see.`],
+     ["A gamete ratio",0,`The gametes were YR, Yr, yR, yr in equal amounts (1:1:1:1). 9:3:3:1 describes the offspring.`],
+     ["A test cross ratio",0,`A test cross uses a yyrr partner and gives 1:1:1:1. This cross is YyRr × YyRr.`]]},
+ {q:`The company plants 160 seeds from YyRr × YyRr. How many do you expect to be <b>yellow and round</b>?`,
+  task:`<b>Case file 3.3:</b> Show the calculation.`,
+  o:[["90",1,`Yellow round is 9 out of every 16. 9/16 × 160 = 90.`],
+     ["10",0,`10 is 1/16 of 160, the green wrinkled group. Yellow round is the biggest group.`],
+     ["30",0,`30 is 3/16 of 160. Yellow round is 9/16.`],
+     ["120",0,`120 is 3/4 of 160. That's how many are yellow, but only some of the yellow ones are also round.`]]},
+ {q:`In fruit flies, two genes are studied: <b>G</b> grey body / g black body, and <b>N</b> normal wings / n short wings. A test cross <b>GgNn × ggnn</b> should give 1 : 1 : 1 : 1. Here is what the lab gets:
+  <table class="data"><tr><th>Phenotype</th><th>Number</th></tr><tr><td>grey, normal wings</td><td>965</td></tr><tr><td>black, short wings</td><td>944</td></tr><tr><td>grey, short wings</td><td>206</td></tr><tr><td>black, normal wings</td><td>185</td></tr></table>What is the best explanation?`,
+  o:[["The two genes are linked: they are on the same chromosome",1,`Linked genes tend to be inherited together, so the parental combinations (grey-normal, black-short) are far more common than 1:1:1:1 predicts.`],
+     ["The genes assort independently",0,`Independent assortment would give roughly equal numbers of all four. These numbers are very unequal.`],
+     ["A mutation happened in most of the flies",0,`Mutations are rare. They can't explain hundreds of flies in a regular pattern.`],
+     ["Grey is incompletely dominant",0,`Incomplete dominance would give an in-between colour. All the flies are clearly grey or black.`]]},
+ {q:`Some offspring are a NEW mix of the parents' traits. Which flies are these <b>recombinants</b>, and what made them?`,
+  o:[["Grey-short and black-normal, made by crossing over in meiosis",1,`Crossing over swaps pieces between homologous chromosomes, so the linked alleles get split up. Here that happened in (206 + 185) ÷ 2300 ≈ 17% of the offspring.`],
+     ["Grey-normal and black-short, made by crossing over",0,`Those are the most common types, the same combinations the parent had. Recombinants are the rare new mixes.`],
+     ["Grey-short and black-normal, made by mutation",0,`Right flies, wrong cause. Which process in meiosis swaps pieces of chromosomes?`],
+     ["All of them are recombinants",0,`Most offspring kept the parental combination. Only the rare ones are new.`]]}
+ ],
+ outro:`Genes on different chromosomes assort independently (9:3:3:1). Genes on the same chromosome are linked and mostly stay together, except when crossing over splits them up.`},
+
+/* ---------------- CASE 4 ---------------- */
+{t:"The hospital mix-up", ic:"🏥",
+ intro:`<p>Urgent call from the island hospital. Two babies were born on the same night, and their name tags fell off. The nurses need to know which baby belongs to which family, fast.</p>
+ <p>The ABO blood group gene has three alleles: ${IA} and ${IB} are <b>codominant</b>, and <b>i</b> is recessive to both.</p>
+ <table class="data"><tr><th></th><th>Blood groups</th></tr><tr><td>Chen family</td><td>Mother O, Father O</td></tr><tr><td>Rossi family</td><td>Mother A, Father B</td></tr><tr><td>Baby 1</td><td>Group A</td></tr><tr><td>Baby 2</td><td>Group O</td></tr></table>`,
+ steps:[
+ {q:`Warm-up: a person with blood group <b>AB</b> has which genotype?`,
+  o:[[`${IA}${IB}`,1,`Both alleles show in the phenotype: that's codominance. Group AB people make both A and B antigens.`],
+     [`${IA}i`,0,`${IA}i makes only A antigens, so that person is group A.`],
+     [`ii`,0,`ii is group O: no A or B antigens.`],
+     [`${IA}${IA}${IB}`,0,`Every person has only TWO alleles of a gene, one from each parent.`]]},
+ {q:`Which baby belongs to the <b>Chen</b> family?`,
+  task:`<b>Case file 4.2:</b> Write the Chens' genotypes and draw their Punnett square.`,
+  o:[["Baby 2 (group O)",1,`Both Chen parents are group O, so both are ii. Every child they have must be ii, group O. Baby 2 goes to the Chens.`],
+     ["Baby 1 (group A)",0,`Group O parents are both ii. Where would the ${IA} allele come from?`],
+     ["Either baby could be theirs",0,`Work out the Chens' genotypes first. What are the ONLY gametes they can make?`],
+     ["Neither baby",0,`One of the babies fits the Chens perfectly. Check their Punnett square.`]]},
+ {q:`A nurse asks: "Could the Rossi parents (A and B) ever have a group O baby?"`,
+  task:`<b>Case file 4.3:</b> Draw ${IA}i × ${IB}i.`,
+  o:[["Yes, if both parents carry i",1,`If the mother is ${IA}i and the father is ${IB}i, a quarter of their children will be ii. So blood groups only solved this case because of the Chens: their O × O cross had only one possible answer.`],
+     ["No, never",0,`Group A could be ${IA}${IA} or ${IA}i. Group B could be ${IB}${IB} or ${IB}i. Try the cross with the i alleles.`],
+     ["Only if one parent is group O",0,`Neither parent is O, but each might still carry a hidden i allele.`],
+     ["Yes, because A and B blend into O",0,`Alleles don't blend, and A + B doesn't make O. Think about hidden recessive alleles.`]]},
+ {q:`If the Rossis are ${IA}i × ${IB}i, what is the chance that their next child is group <b>AB</b>?`,
+  o:[["1/4",1,`The square gives ${IA}${IB}, ${IA}i, ${IB}i and ii: one of each. So this couple can have children of ALL FOUR blood groups.`],
+     ["1/2",0,`Count the boxes in your ${IA}i × ${IB}i square. How many are ${IA}${IB}?`],
+     ["0",0,`The mother can give ${IA} and the father can give ${IB}. Is there a box with both?`],
+     ["3/4",0,`Only one of the four boxes is ${IA}${IB}.`]]},
+ {q:`For the hospital poster: with three alleles (${IA}, ${IB}, i), how many different <b>genotypes</b> are possible?`,
+  task:`<b>Case file 4.5:</b> List them all.`,
+  o:[["6",1,`${IA}${IA}, ${IA}i, ${IB}${IB}, ${IB}i, ${IA}${IB} and ii. Six genotypes but only four blood groups (phenotypes).`],
+     ["4",0,`4 is the number of blood groups (phenotypes). Some groups have more than one genotype.`],
+     ["3",0,`3 is the number of alleles. List the pairs you can make from them.`],
+     ["9",0,`Close, but ${IA}${IB} and ${IB}${IA} are the same genotype. Don't count pairs twice.`]]}
+ ],
+ outro:`Babies reunited! ABO blood groups show two ideas at once: <b>multiple alleles</b> (three versions of one gene) and <b>codominance</b> (${IA}${IB} shows both).`},
+
+/* ---------------- CASE 5 ---------------- */
+{t:"The flower show", ic:"🌺",
+ intro:`<p>A hotel in Patong is decorating for a wedding. They want <b>as many pink snapdragons as possible</b>, and they've asked our lab to plan the crosses.</p>
+ <p>In snapdragons, flower colour shows <b>incomplete dominance</b>: ${CR}${CR} = red, ${CW}${CW} = white, ${CR}${CW} = pink.</p>`,
+ steps:[
+ {q:`Which cross gives the most pink flowers?`,
+  task:`<b>Case file 5.1:</b> Draw Punnett squares for at least two of the options before you choose.`,
+  o:[["Red × white",1,`${CR}${CR} × ${CW}${CW} gives ${CR}${CW} every time: 100% pink.`],
+     ["Pink × pink",0,`${CR}${CW} × ${CR}${CW} gives 1 red : 2 pink : 1 white. Only half are pink. Can you do better?`],
+     ["Red × pink",0,`${CR}${CR} × ${CR}${CW} gives half red and half pink. Try another option.`],
+     ["White × white",0,`${CW}${CW} × ${CW}${CW} can only make white flowers.`]]},
+ {q:`The hotel manager says: "Next year, just plant seeds from the pink flowers. Pink will breed true." Predict pink × pink.`,
+  o:[["1 red : 2 pink : 1 white",1,`Pink can NEVER breed true, because pink is always heterozygous. Tell the manager to keep red and white parent plants instead.`],
+     ["All pink",0,`Pink plants are ${CR}${CW}. They make two kinds of gametes. Draw the square.`],
+     ["3 pink : 1 white",0,`There is no dominant allele here, so 3:1 doesn't apply. Each genotype has its own colour.`],
+     ["1 pink : 1 white",0,`Draw ${CR}${CW} × ${CR}${CW}. Do you get any ${CR}${CR}?`]]},
+ {q:`The manager asks: "Isn't this the same as your blood group case?" How is incomplete dominance different from codominance?`,
+  o:[["Incomplete: the heterozygote is a blend (pink). Codominance: both alleles show fully (AB blood, or red and white hairs in roan cattle).",1,`Right. In incomplete dominance neither allele is fully expressed, so you get an in-between. In codominance both are fully expressed side by side.`],
+     ["They are the same thing",0,`They are different. Does a pink flower show red AND white, or something in between?`],
+     ["In codominance the heterozygote is a blend",0,`That's backwards. A group AB person makes full A antigens AND full B antigens: nothing is blended.`],
+     ["Incomplete dominance only happens in plants",0,`It happens in animals too (for example some chicken feather colours). The difference is in how the heterozygote looks.`]]}
+ ],
+ outro:`The wedding has its pink flowers. Remember: with incomplete dominance, the 1:2:1 genotype ratio is also the phenotype ratio, because every genotype looks different.`},
+
+/* ---------------- CASE 6 ---------------- */
+{t:"The family tree", ic:"🌳",
+ intro:`<p>A couple, <b>Anna</b> and <b>Ben</b>, are visiting the lab for genetic counselling. Anna's father is red-green colour-blind. Anna and Ben both have normal vision. They want to know what this means for their future children.</p>
+ <p>Red-green colour blindness is <b>sex-linked</b>: the gene is on the X chromosome. ${XB} = normal vision (dominant), ${Xb} = colour-blind.</p>
+ <svg class="ped" viewBox="0 0 420 220" role="img" aria-label="Pedigree: Anna's father is colour-blind, her mother has normal vision; Anna and Ben have normal vision; their children are unknown">
+  <g font-family="Inter,sans-serif" font-size="14" fill="#14212b">
+  <text x="8" y="44" font-weight="700">I</text><text x="8" y="124" font-weight="700">II</text><text x="8" y="200" font-weight="700">III</text>
+  <rect x="70" y="26" width="30" height="30" fill="#14212b"/><circle cx="185" cy="41" r="15" fill="#fff" stroke="#14212b" stroke-width="2"/>
+  <line x1="100" y1="41" x2="170" y2="41" stroke="#14212b" stroke-width="2"/><line x1="135" y1="41" x2="135" y2="106" stroke="#14212b" stroke-width="2"/>
+  <text x="58" y="74">Grandad</text><text x="165" y="74">Grandma</text>
+  <circle cx="135" cy="121" r="15" fill="#fff" stroke="#14212b" stroke-width="2"/><rect x="230" y="106" width="30" height="30" fill="#fff" stroke="#14212b" stroke-width="2"/>
+  <line x1="150" y1="121" x2="230" y2="121" stroke="#14212b" stroke-width="2"/><text x="121" y="154">Anna</text><text x="231" y="154">Ben</text>
+  <line x1="190" y1="121" x2="190" y2="170" stroke="#14212b" stroke-width="2"/><line x1="150" y1="170" x2="230" y2="170" stroke="#14212b" stroke-width="2"/>
+  <line x1="150" y1="170" x2="150" y2="180" stroke="#14212b" stroke-width="2"/><line x1="230" y1="170" x2="230" y2="180" stroke="#14212b" stroke-width="2"/>
+  <rect x="135" y="180" width="30" height="30" fill="#fff" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3"/><text x="146" y="200" fill="#94a3b8" font-weight="700">?</text>
+  <circle cx="230" cy="195" r="15" fill="#fff" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3"/><text x="226" y="200" fill="#94a3b8" font-weight="700">?</text>
+  <rect x="300" y="30" width="16" height="16" fill="#14212b"/><text x="322" y="43">affected</text>
+  <rect x="300" y="54" width="16" height="16" fill="#fff" stroke="#14212b" stroke-width="2"/><text x="322" y="67">unaffected</text>
+  <text x="300" y="92" fill="#5b6672">□ male  ○ female</text>
+  </g></svg>`,
+ steps:[
+ {q:`What is Anna's genotype?`,
+  task:`<b>Case file 6.1:</b> Write the genotype of every person in the pedigree that you can work out.`,
+  o:[[`${XB}${Xb}: she is a carrier`,1,`A father gives his X chromosome to every daughter. Anna's dad is ${Xb}Y, so Anna MUST have ${Xb}. She has normal vision, so her other X is ${XB}.`],
+     [`${XB}${XB}`,0,`Which X chromosome did Anna get from her father? He only has one.`],
+     [`${Xb}${Xb}`,0,`With two ${Xb} alleles, Anna would be colour-blind. She has normal vision.`],
+     [`${XB}Y`,0,`Y chromosomes make a person male. Anna is female (a circle).`]]},
+ {q:`Anna (${XB}${Xb}) and Ben (${XB}Y) ask: "If we have a <b>son</b>, what is the chance he is colour-blind?"`,
+  task:`<b>Case file 6.2:</b> Draw the ${XB}${Xb} × ${XB}Y Punnett square. Label the sons and daughters.`,
+  o:[["1/2 (50%)",1,`Every son gets his Y from Ben and an X from Anna. Half of Anna's eggs carry ${Xb}, so half of their sons would be ${Xb}Y.`],
+     ["1/4 (25%)",0,`1/4 is the chance for ANY child. The question only asks about sons. Look only at the boxes with a Y.`],
+     ["0",0,`Sons get their X chromosome from their mother. Does Anna have an ${Xb}?`],
+     ["1 (100%)",0,`Anna has one ${XB} and one ${Xb}. Can a son get her ${XB}?`]]},
+ {q:`"And could a <b>daughter</b> of ours be colour-blind?"`,
+  o:[["No: every daughter gets Ben's X, which is normal",1,`Daughters get Ben's ${XB}, so they will have normal vision. Half of them will be carriers like Anna.`],
+     ["Yes, 1/2 of daughters",0,`A colour-blind daughter needs ${Xb}${Xb}. What does Ben give to every daughter?`],
+     ["Yes, 1/4 of daughters",0,`Check the boxes that are XX. Do any have two ${Xb}?`],
+     ["Only if she inherits Grandad's Y",0,`Daughters don't get a Y chromosome at all.`]]},
+ {q:`Why are many more men than women red-green colour-blind?`,
+  o:[["Men have only one X, so one recessive allele is enough",1,`Males are hemizygous: there is no second X to hide the ${Xb}. Females need TWO copies, which is much less likely.`],
+     ["The allele is on the Y chromosome",0,`If it were on the Y, only men could ever have it and every son of an affected man would have it. Women can be colour-blind too.`],
+     ["The allele is dominant in men and recessive in women",0,`An allele is dominant or recessive in everyone. Think about how many X chromosomes each sex has.`],
+     ["Women's eyes are protected by their hormones",0,`It's about chromosomes, not hormones.`]]},
+ {q:`Side quest! The lab cat, Mango, is a <b>calico</b>: patches of orange and black fur. The orange/black gene is on the X chromosome. Why are calico cats almost always female?`,
+  o:[["She has two X chromosomes, and in each patch of skin a different X is switched off",1,`This is <b>X-inactivation</b>. Early in development each cell randomly switches off one X. Cells using the "orange" X make orange patches, and cells using the "black" X make black patches. A male (XY) has only one X, so he can't usually be calico.`],
+     ["Orange and black are codominant on the Y chromosome",0,`The gene is on the X. And males, not females, have a Y.`],
+     ["Female cats blend their parents' colours",0,`Blending would give one in-between colour all over, not patches.`],
+     ["Calico is caused by the environment",0,`Environment can affect some coat colours, but calico patches come from which X is active in each cell.`]]}
+ ],
+ outro:`Anna and Ben now have clear facts: sons have a 50% chance, daughters 0% (but 50% will be carriers). Sex-linked traits show up much more in males.`},
+
+/* ---------------- CASE 7 ---------------- */
+{t:"Wildcard cases", ic:"🃏",
+ intro:`<p>Not everything follows Mendel's simple ratios. Dr Nok has three odd cases on her desk that she'd like you to solve.</p>`,
+ steps:[
+ {q:`<b>Case A.</b> The lab measures the height of 200 Grade 10 students. Instead of "tall" and "short", they get a smooth bell curve with every height in between. Best explanation?`,
+  o:[["Height is polygenic (controlled by many genes), and environment such as diet also affects it",1,`Each gene adds a small amount. Many genes plus environment give continuous variation, a bell curve.`],
+     ["Height is controlled by one gene with incomplete dominance",0,`One gene with incomplete dominance gives three heights (tall, medium, short), not a smooth curve.`],
+     ["Height is sex-linked",0,`Sex-linkage changes who inherits a trait. It doesn't create a smooth range of values.`],
+     ["The measurements were wrong",0,`The data are fine. Lots of human traits really are continuous. What kind of inheritance gives that?`]]},
+ {q:`<b>Case B.</b> In Labrador dogs, gene B controls pigment colour: <b>B</b> = black, <b>b</b> = brown. A second gene E decides whether pigment gets into the fur at all: <b>ee</b> dogs are yellow whatever their B alleles are. What colour is a <b>BBee</b> dog?`,
+  o:[["Yellow",1,`ee stops pigment reaching the fur, so the B gene is hidden. When one gene masks another gene like this, it's called <b>epistasis</b>.`],
+     ["Black",0,`BB would normally be black. But read the rule for ee again.`],
+     ["Brown",0,`This dog doesn't even have a b allele. And what does ee do?`],
+     ["Patchy black and yellow",0,`Patches would need something like X-inactivation. Here one gene completely masks the other.`]]},
+ {q:`Two <b>BbEe</b> Labradors are crossed. Instead of 9 : 3 : 3 : 1, the puppies are 9 black : 3 brown : 4 yellow. Why?`,
+  task:`<b>Case file 7.3:</b> Explain where the "4" comes from.`,
+  o:[["The 3 B_ee and the 1 bbee puppies all look yellow, so 3 + 1 = 4",1,`Every ee puppy is yellow, whether it's B_ or bb. The last two groups of 9:3:3:1 merge into one.`],
+     ["The genes are linked",0,`Linkage changes how often the combinations appear. Here the numbers still add up to 16 in the 9:3:3:1 pattern, but two groups LOOK the same.`],
+     ["Yellow is dominant",0,`Yellow only appears in ee dogs, so it needs two recessive e alleles.`],
+     ["Some puppies changed colour as they grew",0,`The colours are set by genotype. Look at what ee does to the 9:3:3:1 groups.`]]},
+ {q:`<b>Case C.</b> The gardener plants cuttings of ONE hydrangea plant (so they're genetically identical) in two beds. One bed grows blue flowers and the other grows pink. What does this show?`,
+  o:[["Phenotype depends on genotype AND environment",1,`Same genotype, different phenotypes: the environment (here, the soil) changes how the genes are expressed.`],
+     ["The cuttings mutated",0,`Two whole beds wouldn't mutate in the same way. What is different between the beds?`],
+     ["Blue is codominant with pink",0,`The plants are genetically identical, so allele differences can't explain this.`],
+     ["The gardener mixed up the plants",0,`They really are all cuttings from one plant. Look for a difference in their surroundings.`]]},
+ {q:`Chemistry link! Hydrangeas turn blue when they can absorb aluminium ions (Al³⁺) from the soil, and aluminium dissolves much better in acidic soil. Which bed had the blue flowers?`,
+  o:[["The acidic bed (low pH)",1,`In acidic soil Al³⁺ is soluble, so the plant takes it up and the flowers turn blue. In alkaline soil the aluminium stays locked up as insoluble compounds and the flowers are pink. Gardeners add lime to make hydrangeas pink.`],
+     ["The alkaline bed (high pH)",0,`Re-read the clue: where does aluminium dissolve best?`],
+     ["Both beds would be blue",0,`One bed grew pink flowers, so the beds must be different. Which soil lets the plant absorb aluminium?`],
+     ["pH makes no difference",0,`It makes a big difference. The clue tells you which soil lets the plant absorb aluminium.`]]}
+ ],
+ outro:`Polygenic traits, epistasis and the environment all explain why many real traits don't fit neat Mendel ratios.`},
+
+/* ---------------- CASE 8 ---------------- */
+{t:"Final report", ic:"📋",
+ intro:`<p>Great work this week, intern. Before I sign your report, here are five quick checks. Use your case file notes.</p>`,
+ steps:[
+ {q:`Tt × tt: what fraction of the offspring are short (tt)?`,
+  o:[["1/2",1,`Tt × tt gives Tt, Tt, tt, tt: half short.`],["1/4",0,`1/4 short is Tt × Tt. Here one parent is tt.`],["3/4",0,`Draw it: Tt makes T and t, tt makes only t.`],["0",0,`The Tt parent can pass on a t. Combined with a t from the other parent, that's tt.`]]},
+ {q:`Two parents without cystic fibrosis (an autosomal recessive condition) have a child who has it. What is the chance that their NEXT child has it?`,
+  task:`<b>Case file 8.2:</b> Write the parents' genotypes and draw the square.`,
+  o:[["1/4",1,`Both parents must be carriers (Ff). Ff × Ff gives a 1/4 chance of ff for EVERY child. Chance has no memory.`],["0, because they already had one affected child",0,`Each child is a new fertilisation. The odds don't change from one child to the next.`],["1/2",0,`Both parents are Ff. How many of the four boxes are ff?`],["1",0,`Only one box out of four is ff.`]]},
+ {q:`A woman who carries haemophilia (${XB}${Xb}) and an unaffected man (${XB}Y) have a daughter. What is the chance the daughter has haemophilia?`,
+  o:[["0",1,`The daughter gets her father's ${XB}, so she can't be ${Xb}${Xb}. She has a 1/2 chance of being a carrier.`],["1/2",0,`1/2 is the chance she's a carrier, or the chance a SON is affected. What does Dad give her?`],["1/4",0,`1/4 is the chance for any child. The question is only about daughters.`],["1",0,`She gets ${XB} from her dad, so she can't be affected.`]]},
+ {q:`Which of these is an example of <b>codominance</b>?`,
+  o:[["Blood group AB",1,`${IA}${IB} people express both A and B fully.`],["Pink snapdragons",0,`Pink is a blend, so that's incomplete dominance.`],["Human height",0,`Height is polygenic.`],["Yellow Labradors",0,`That's epistasis (the e gene masks the B gene).`]]},
+ {q:`A 9 : 3 : 3 : 1 phenotype ratio comes from which cross?`,
+  o:[["Two parents heterozygous for two unlinked genes (e.g. YyRr × YyRr)",1,`A dihybrid cross with independent assortment. Linked genes or epistasis would change the ratio.`],["A test cross of a double heterozygote (YyRr × yyrr)",0,`That gives 1:1:1:1.`],["Two heterozygotes for one gene (Tt × Tt)",0,`That's a monohybrid cross: 3:1.`],["Two parents heterozygous for two linked genes",0,`Linked genes stay together, so the ratio moves far away from 9:3:3:1 (remember the fruit flies).`]]}
+ ],
+ outro:`Report signed. You're officially an Island Genetics Lab geneticist!`}
+];
+
+const BONUS={t:"Director's challenge (bonus)", ic:"⭐",
+ intro:`<p>Finished early? These are harder. Each one needs a full cross in your case file. Bonus points are added to your score and you'll get a new completion code.</p>`,
+ steps:[
+ {q:`A group A woman whose father was group O marries a group AB man. What is the chance their child is group <b>B</b>?`,
+  task:`<b>Case file B1:</b> Work out her genotype first.`,
+  o:[["1/4",1,`She must be ${IA}i (she got i from her group O dad). ${IA}i × ${IA}${IB} gives ${IA}${IA}, ${IA}${IB}, ${IA}i and ${IB}i. Only ${IB}i is group B: 1/4.`],["1/2",0,`Draw ${IA}i × ${IA}${IB} and count only the group B boxes.`],["0",0,`Her i can combine with his ${IB}. What group is ${IB}i?`],["3/4",0,`Most of these children are group A or AB. Count again.`]]},
+ {q:`A colour-blind man (${Xb}Y) and a carrier woman (${XB}${Xb}) have a daughter. What is the chance she is colour-blind?`,
+  o:[["1/2",1,`Dad gives ${Xb} to every daughter, and Mum gives ${Xb} half the time. So 1/2 of their daughters are ${Xb}${Xb}.`],["0",0,`This time Dad's X carries the colour-blind allele.`],["1/4",0,`1/4 is for any child. Only look at the daughters.`],["1",0,`Mum could give her ${XB}.`]]},
+ {q:`Two pink snapdragons produce 200 seeds. About how many will grow <b>white</b> flowers?`,
+  o:[["50",1,`Pink × pink gives 1/4 white. 1/4 × 200 = 50.`],["100",0,`100 is how many will be pink (1/2).`],["0",0,`Both pink parents carry ${CW}.`],["150",0,`Only one box in four is ${CW}${CW}.`]]},
+ {q:`A yellow, round pea plant is test-crossed with yyrr. The offspring are 1 yellow round : 1 green round. What is the yellow round parent's genotype?`,
+  task:`<b>Case file B4:</b> Try each possible genotype and see which one fits.`,
+  o:[["YyRR",1,`Green offspring show it carries y, so it's Yy. All offspring are round, so it has no r: it's RR. YyRR × yyrr gives YyRr and yyRr, 1 : 1.`],["YyRr",0,`YyRr × yyrr would give four phenotypes, 1:1:1:1, including wrinkled peas. Were any wrinkled?`],["YYRr",0,`YYRr could never produce green offspring.`],["YYRR",0,`YYRR × yyrr gives only yellow round. Where did the green ones come from?`]]}
+ ],
+ outro:`Director's challenge complete. Excellent genetics!`};
+
+/* =================== ENGINE =================== */
+const KEY="g10-inheritance-adventure-v1";
+const ALL=[...CASES,BONUS];
+const QCOUNT=CASES.reduce((n,c)=>n+c.steps.length,0), BCOUNT=BONUS.steps.length;
+let st=load();
+function fresh(){return {name:"",c:0,s:0,phase:"start",tries:{},pts:{},bonus:false};}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v==="object"&&"phase" in v)return v;}catch(e){}return fresh();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const total=(bonus)=>Object.entries(st.pts).filter(([k])=>bonus||!k.startsWith("8-")).reduce((n,[,v])=>n+v,0);
+const maxPts=()=>10*(QCOUNT+(st.bonus?BCOUNT:0));
+
+/* completion code: IGL-score-check. Check letters come from the name + score, so codes can't be copied between students. */
+function norm(n){return String(n).toLowerCase().replace(/[^a-z0-9]/g,"");}
+function check(name,score,b){let h=2166136261;const s=`${norm(name)}|${score}|${b?1:0}|mango-calico-1865`;
+  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
+  const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let o="";for(let i=0;i<4;i++){o+=A[h%A.length];h=Math.floor(h/A.length);}return o;}
+function makeCode(){const sc=total(true);return `IGL-${st.bonus?"B":""}${sc}-${check(st.name,sc,st.bonus)}`;}
+
+function shuffle(a,seed){const r=a.map((x,i)=>[x,i]);let s=seed;for(let i=r.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+
+function renderSide(){
+  $("#caseList").innerHTML=CASES.map((c,i)=>{const cls=(st.phase==="end"||i<st.c)?"done":(i===st.c&&st.phase!=="start")?"cur":"";
+    return `<li class="${cls}"><span class="n">${cls==="done"?"✓":i+1}</span><span>${c.ic} ${c.t}</span></li>`;}).join("")+
+    (st.bonus||st.phase==="end"?`<li class="${st.c===8&&st.phase!=="end"?"cur":st.bonusDone?"done":""}"><span class="n">${st.bonusDone?"✓":"★"}</span><span>${BONUS.t}</span></li>`:"");
+  $("#rep").innerHTML=st.name?`<div class="l">Lab reputation</div><div class="v">${total(true)} <span style="font-size:.9rem;opacity:.8">/ ${maxPts()}</span></div><div class="who">Intern: ${esc(st.name)}</div>`:`<div class="l">Lab reputation</div><div class="v">–</div><div class="who">Not signed in</div>`;
+}
+function msg(html){return `<div class="msg"><div class="av">🧬</div><div><div class="from">${BOSS}</div>${html}</div></div>`;}
+
+function render(){
+  renderSide(); const m=$("#main"); window.scrollTo({top:0,behavior:"smooth"});
+  if(location.hash==="#verify") return renderVerify();
+  if(st.phase==="start"){
+    m.innerHTML=`<div class="card"><div class="kicker">Your mission · 100 minutes</div><h2>Welcome, new intern</h2>
+    ${msg(`<p>Hi! I'm Dr Nok, director of the Island Genetics Lab. This week you'll solve <b>8 real-life genetics cases</b> using everything you've learned about inheritance.</p>
+    <p><b>How it works:</b></p><ul><li>Each case is a story with decisions. Most decisions need working, so <b>do it on paper first</b> in your <b>case file</b> (the orange boxes tell you what to write).</li>
+    <li>Right first time = <b>10 points</b>. Right on your second try = <b>5 points</b>. After that, 0 points, but you still learn why.</li>
+    <li>Guessing will cost you points. Working it out won't.</li>
+    <li>At the end you get a <b>completion code</b>. Write it in your case file for your teacher.</li></ul>`)}
+    <p class="q" style="margin-top:18px">Type your first name and class (e.g. Mali 10B):</p>
+    <div class="row"><input type="text" id="nm" maxlength="40" placeholder="First name and class" autocomplete="off"><button class="btn" id="go" style="margin-top:0">Start my internship →</button></div>
+    <p class="small" id="nmErr"></p>
+    <p class="small">Your progress is saved in this browser, so you can refresh without losing your place. Use the same device for the whole lesson.</p></div>`;
+    const go=()=>{const v=$("#nm").value.trim();if(norm(v).length<2){$("#nmErr").textContent="Please type your name and class.";return;}st.name=v;st.phase="intro";save();render();};
+    $("#go").onclick=go; $("#nm").onkeydown=e=>{if(e.key==="Enter")go();}; return;
+  }
+  if(st.phase==="end") return renderEnd();
+  const c=ALL[st.c];
+  if(st.phase==="intro"){
+    m.innerHTML=`<div class="card"><div class="kicker">${st.c<8?`Case ${st.c+1} of 8`:"Bonus case"}</div><h2>${c.ic} ${c.t}</h2>${msg(c.intro)}
+    <button class="btn" id="nx">Start the case →</button></div>`;
+    $("#nx").onclick=()=>{st.phase="q";st.s=0;save();render();}; return;
+  }
+  if(st.phase==="outro"){
+    const keys=c.steps.map((_,j)=>`${st.c}-${j}`), first=keys.filter(k=>st.tries[k]===1).length;
+    m.innerHTML=`<div class="card"><div class="kicker">${st.c<8?`Case ${st.c+1} closed`:"Bonus closed"}</div><h2>✅ ${c.t}: solved</h2>
+    ${msg(`<p>${c.outro}</p>`)}<p>You got <b>${first} of ${keys.length}</b> right first time in this case.</p>
+    <button class="btn" id="nx">${st.c===7||st.c===8?"See my final report →":"Next case →"}</button></div>`;
+    $("#nx").onclick=()=>{ if(st.c>=7){st.phase="end";if(st.c===8)st.bonusDone=true;} else {st.c++;st.phase="intro";} save();render();}; return;
+  }
+  /* question */
+  const step=c.steps[st.s], key=`${st.c}-${st.s}`;
+  const done=c.steps.length, pct=Math.round(st.s/done*100);
+  const opts=shuffle(step.o,(st.c+1)*31+st.s*7+3);
+  m.innerHTML=`<div class="card"><div class="kicker">${st.c<8?`Case ${st.c+1}`:"Bonus"} · ${c.t} · question ${st.s+1} of ${done}</div>
+  <div class="prog"><i style="width:${pct}%"></i></div>
+  <div class="q">${step.q}</div>${step.task?`<div class="task">📓 ${step.task}</div>`:""}
+  <div class="opts" id="opts">${opts.map(([o,i])=>`<button class="opt" data-i="${i}">${o[0]}</button>`).join("")}</div><div id="fb"></div></div>`;
+  let wrongs=0;
+  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const o=step.o[+b.dataset.i];
+    if(o[1]){
+      const t=(st.tries[key]||0)+1; if(st.pts[key]===undefined){st.tries[key]=t;st.pts[key]=t===1?10:t===2?5:0;}
+      document.querySelectorAll(".opt").forEach(x=>x.disabled=true); b.classList.add("right");
+      $("#fb").innerHTML=`<div class="fb good"><div class="t">Correct! +${st.pts[key]} points</div><p>${o[2]}</p></div><button class="btn" id="nx">Continue →</button>`;
+      save(); renderSide();
+      $("#nx").onclick=()=>{ if(st.s+1<done){st.s++;} else {st.phase="outro";} save();render(); };
+    } else {
+      if(st.pts[key]===undefined){st.tries[key]=(st.tries[key]||0)+1;save();}
+      b.classList.add("wrong"); b.disabled=true; wrongs++;
+      $("#fb").innerHTML=`<div class="fb bad"><div class="t">Not quite. Try again.</div><p>${o[2]}</p></div>`;
+    }
+  });
+}
+
+function renderEnd(){
+  const code=makeCode(), sc=total(true);
+  const rows=CASES.map((c,i)=>{const ks=c.steps.map((_,j)=>`${i}-${j}`);const f=ks.filter(k=>st.tries[k]===1).length;const p=ks.reduce((n,k)=>n+(st.pts[k]||0),0);
+    return `<tr><td>${c.ic} ${c.t}</td><td>${f} / ${ks.length}</td><td>${p}</td></tr>`;}).join("")+
+    (st.bonusDone?`<tr><td>⭐ Bonus</td><td>${BONUS.steps.filter((_,j)=>st.tries["8-"+j]===1).length} / ${BCOUNT}</td><td>${BONUS.steps.reduce((n,_,j)=>n+(st.pts["8-"+j]||0),0)}</td></tr>`:"");
+  const pc=Math.round(total(false)/(QCOUNT*10)*100);
+  const verdict=pc>=85?"Outstanding: ready to run your own lab.":pc>=65?"Solid work: a few cases to look back at.":"You finished, which matters. Re-read the explanations for the cases where you lost points.";
+  $("#main").innerHTML=`<div class="card"><div class="kicker">Internship report</div><h2>🎓 Well done, ${esc(st.name)}!</h2>
+  ${msg(`<p>${verdict}</p>`)}
+  <p style="margin-bottom:0"><b>Your completion code</b>. Write it in your case file exactly as shown:</p>
+  <div class="code">${code}</div>
+  <p class="small">The code is linked to the name you typed (<b>${esc(st.name)}</b>) and your score, so it only works for you.</p>
+  <table class="res"><tr><th>Case</th><th>Right first time</th><th>Points</th></tr>${rows}
+  <tr><td><b>Total</b></td><td></td><td><b>${sc} / ${maxPts()}</b></td></tr></table>
+  ${st.bonusDone?"":`<h3 style="margin-top:22px">Finished early?</h3><p>Try the ⭐ Director's challenge: 4 harder crosses for up to 40 bonus points. You'll get a new code at the end.</p><button class="btn" id="bn">Start the bonus case →</button>`}
+  <h3 style="margin-top:22px">Now finish your case file</h3><p>Answer the reflection questions at the end of your case file, then swap mini-cases with a partner.</p></div>`;
+  if($("#bn")) $("#bn").onclick=()=>{st.bonus=true;st.c=8;st.phase="intro";save();render();};
+}
+
+function renderVerify(){
+  $("#main").innerHTML=`<div class="card"><div class="kicker">Teacher tool</div><h2>Check a completion code</h2>
+  <p>Type the student's name <b>exactly as they typed it in the app</b> (capitals and spaces don't matter) and their code.</p>
+  <div class="row" style="margin-bottom:10px"><input type="text" id="vn" placeholder="Name and class, e.g. Mali 10B"></div>
+  <div class="row"><input type="text" id="vc" placeholder="Code, e.g. IGL-320-AB3K"><button class="btn" id="vb" style="margin-top:0">Check</button></div>
+  <div id="vr"></div>
+  <p class="small" style="margin-top:18px">Max score is ${QCOUNT*10} for the main cases. Codes with a B (e.g. IGL-B350-XXXX) include the bonus case, out of ${(QCOUNT+BCOUNT)*10}.</p>
+  <a class="btn ghost" href="#" id="vback" style="display:inline-block;text-decoration:none">← Back to the adventure</a></div>`;
+  $("#vb").onclick=()=>{const n=$("#vn").value, c=$("#vc").value.trim().toUpperCase().replace(/\s/g,"");
+    const m=c.match(/^IGL-(B?)(\d{1,3})-([A-Z0-9]{4})$/); let ok=false,sc=0,b=false;
+    if(m){b=!!m[1];sc=+m[2];ok=check(n,sc,b)===m[3];}
+    $("#vr").innerHTML=ok?`<div class="fb good"><div class="t">✓ Valid code</div><p>Score ${sc} / ${b?(QCOUNT+BCOUNT)*10:QCOUNT*10}${b?" (bonus case included)":""}.</p></div>`:
+      `<div class="fb bad"><div class="t">✗ Code doesn't match</div><p>Check the name is spelled the way the student typed it at the start (ask them), and that the code was copied correctly. Letters I, L, O and digits 0, 1 are never used in the last part.</p></div>`;};
+  $("#vback").onclick=e=>{e.preventDefault();history.replaceState(null,"",location.pathname);render();};
+}
+
+$("#resetBtn").onclick=()=>$("#resetConfirm").classList.add("on");
+$("#resetNo").onclick=()=>$("#resetConfirm").classList.remove("on");
+$("#resetYes").onclick=()=>{st=fresh();save();$("#resetConfirm").classList.remove("on");render();};
+addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>

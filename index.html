@@ -20,6 +20,7 @@
   • Notes:            ["Title", link, "Checklist" | "Notes" | "Worksheet" | "Practical"]
   • Mock papers:      ["Paper name", "link"]  (leave link "" = coming soon)
   • Simulators:       ["Title", "simulators/file.html", "Topic", "What it does", "images/picture.jpg"]
+  • Grade 10 work:    ["Topic", "Title", "link", "What it is", "images/picture.jpg" or "", "worksheet link" or ""]
   • Blooket games:    ["R2.2", "Game name", "SL" | "HL", "homework link", "2027-11-12"]
                       The last item is the homework due date (year-month-day).
                       After that date the card greys out and says "Link expired".
@@ -64,9 +65,9 @@
   .stat b{font-family:var(--display);font-size:1rem;margin-right:4px}
   /* nav */
   nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-  nav .wrap{display:flex;gap:2px;overflow-x:auto;padding:8px 20px;scrollbar-width:none}
-  nav a{display:inline-flex;align-items:center;gap:5px;color:var(--muted);text-decoration:none;padding:8px 9px;border-radius:999px;white-space:nowrap;font-weight:600;font-size:.88rem}
-  nav a .ic{font-size:1.05rem}
+  nav .wrap{display:flex;gap:1px;overflow-x:auto;padding:8px 14px;scrollbar-width:none}
+  nav a{display:inline-flex;align-items:center;gap:4px;color:var(--muted);text-decoration:none;padding:8px 6px;border-radius:999px;white-space:nowrap;font-weight:600;font-size:.84rem}
+  nav a .ic{font-size:.95rem}
   nav a:hover{background:var(--accent-soft);color:var(--accent)}
   nav a.active{background:var(--accent);color:#fff}
   main{padding:28px 20px 60px}
@@ -171,6 +172,7 @@
   <a href="#simulators"><span class="ic">🧪</span>Simulators</a>
   <a href="#dive"><span class="ic">🤿</span>Chem Dive</a>
   <a href="#blooket"><span class="ic">🎮</span>Blooket</a>
+  <a href="#g10"><span class="ic">🧬</span>Grade 10 work</a>
 </div></nav>
 
 <main class="wrap">
@@ -241,6 +243,12 @@
     <h2>Blooket games</h2>
     <p class="lead">Revision games for each topic. Press Play, type a nickname and pick a game mode. You don't need a Blooket account. Each game stays open until the date on its card.</p>
     <div id="blooketList"></div>
+  </section>
+
+  <section id="g10">
+    <h2>Grade 10 work</h2>
+    <p class="lead">Lessons, activities and guides for Grade 10 Science. If you're working on your own, open the activity and its worksheet (📄) side by side. Worksheet links make you your own copy of the Google Doc, so sign in with your school account.</p>
+    <div id="g10List"></div>
   </section>
 </main>
 <footer id="foot"></footer>
@@ -552,6 +560,12 @@ const BLOOKETS = [
   ["R3.2", "Redox", "SL", "https://play.blooket.com/play?hwId=6b0faaf1f709729cfa5c3901", "2027-11-12"],
   ["R3.2", "Organic Redox", "SL", "https://play.blooket.com/play?hwId=6b0fab3fea54c240a5ea6a25", "2027-11-12"]
 ];
+/* ---------- GRADE 10 WORK ---------- ["Topic", "Title", "link", "What it is", "images/picture.jpg" or "", "worksheet link" or ""] */
+const G10 = [
+  ["Inheritance", "Intern at the Island Genetics Lab", "g10/inheritance-adventure.html", "A choose-your-own-adventure: solve 8 genetics cases, from Mendel's peas to a hospital baby mix-up and a colour-blindness family tree. Work out each answer in your case file before you click. Finish to get your completion code.", "images/inheritance-adventure.jpg", "https://docs.google.com/document/d/1psQ99h3jXU1E3IzDtP6RAg7_Qx39EgWK7HduLeYZs9U/copy"],
+  ["Inheritance", "Inheritance learning workbook", "https://docs.google.com/document/d/1BMCZdOTScdBjeuJW0gKzMWe6V8OcsxJbpRqztGp0lXI/copy", "Notes workbook that follows the inheritance slides, in four parts: Mendel, Punnett squares, beyond Mendel, and sex-linked and complex inheritance.", "", ""],
+  ["Inheritance", "How to draw genetic cross diagrams", "https://docs.google.com/document/d/1kBvyM1hhlHDtzWKhMc4gqW-3kEF5hEUk1GE8Haon4uw/view", "Step-by-step guide with a worked example for every type of cross: monohybrid, dihybrid, test cross, incomplete dominance, codominance, ABO blood groups and sex-linked.", "", ""]
+];
 /* =====================================================================
    END OF EDIT AREA. You don't need to change anything below this line.
    ===================================================================== */
@@ -567,7 +581,7 @@ function thisWeek(rows){ const now=new Date(); let wk=0;
   for(const r of rows){ if(typeof r==="string") continue; wk++; const st=new Date(r[0]+"T00:00:00"); if(now>=st && now<new Date(st.getTime()+7*864e5)) return {wk,topic:r[1]||"To be confirmed",a:r[2]==="A"}; }
   return null; }
 /* tabs */
-const tabs = ["schedule","notes","slides","practice","mocks","simulators","dive","blooket"];
+const tabs = ["schedule","notes","slides","practice","mocks","simulators","dive","blooket","g10"];
 function showTab(){
   const t = tabs.includes(location.hash.slice(1)) ? location.hash.slice(1) : "schedule";
   tabs.forEach(id => $("#"+id).classList.toggle("active", id===t));
@@ -670,6 +684,18 @@ $("#simList").innerHTML = SIMS.map(s => `<div class="simcard"><a class="thumb" h
       b[4]?`<span class="until">${gone?"Link expired":"Open until "+fmtDate(b[4])}</span>`:""}${
       gone?`<span class="btn off">Link expired</span>`:`<a class="btn" href="${b[3]}" target="_blank" rel="noopener">▶ Play</a>`}</div>`; };
   $("#blooketList").innerHTML = list.length ? `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${list.map(card).join("")}</div>` : `<p class="small">No games yet. Check back soon.</p>`;
+})();
+
+/* grade 10 work */
+(function(){
+  const topics=[...new Set(G10.map(r=>r[0]))];
+  $("#g10List").innerHTML=topics.map(t=>{
+    const items=G10.filter(r=>r[0]===t);
+    const big=items.filter(r=>r[4]), small=items.filter(r=>!r[4]);
+    return `<div class="grade-h">${esc(t)}</div>`+
+      (big.length?`<div class="simgrid">${big.map(([,ti,l,d,img,ws])=>`<div class="simcard"><a class="thumb" href="${esc(l)}"><img src="${esc(img)}" alt="${esc(ti)}"><span class="play">Open ▸</span></a><div class="body"><h3>${esc(ti)}</h3><p>${esc(d)}</p><div class="acts"><a class="go" href="${esc(l)}">▶ Start</a>${ws?`<a class="ws" href="${esc(ws)}" target="_blank" rel="noopener">📄 Worksheet</a>`:""}</div></div></div>`).join("")}</div>`:"")+
+      (small.length?`<div class="grid" style="margin-top:16px">${small.map(([,ti,l,d])=>`<div class="card mock"><h3 style="margin:0">${esc(ti)}</h3><p class="small" style="margin:0">${esc(d)}</p><a class="btn" href="${esc(l)}" target="_blank" rel="noopener">Open</a></div>`).join("")}</div>`:"");
+  }).join("");
 })();
 </script>
 </body>
