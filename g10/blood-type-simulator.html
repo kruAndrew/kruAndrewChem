@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blood Group Inheritance Simulator · G10 Inheritance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{--ink:#14212b;--muted:#5b6672;--bg:#f4f6f8;--card:#fff;--line:#e2e7ec;--accent:#0f766e;--accent-2:#0b4f6c;--soft:#e3f4f1;
+  --amber:#b45309;--amber-soft:#fff6e6;
+  --gA:#c81e1e;--gA-soft:#fde8e8;--gB:#1d4ed8;--gB-soft:#e5edff;--gAB:#7c3aed;--gAB-soft:#f1eafe;--gO:#a15c07;--gO-soft:#fff1dc;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;--shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.06)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55;font-size:16px}
+header{color:#fff;padding:16px 20px 18px;background:radial-gradient(900px 300px at 85% -20%,rgba(94,234,212,.35),transparent 60%),linear-gradient(135deg,#0b4f6c 0%,#0f766e 60%,#139a8c 100%)}
+.hw{max-width:1100px;margin:0 auto}
+.back{display:inline-block;font-weight:600;font-size:13px;color:#cdeee9;text-decoration:none;margin-bottom:4px}.back:hover{color:#fff}
+.eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+h1{margin:2px 0 0;font-family:var(--display);font-weight:800;font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.1;letter-spacing:-.02em}
+.sub{margin:6px 0 0;opacity:.92;max-width:760px;font-size:.98rem}
+main{max-width:1100px;margin:0 auto;padding:22px 20px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow);margin-bottom:18px}
+h2{font-family:var(--display);font-weight:800;font-size:1.3rem;margin:0 0 4px;letter-spacing:-.01em}
+h3{font-size:1rem;margin:0 0 8px}
+.kicker{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.small{font-size:.86rem;color:var(--muted)}
+sup{font-size:.68em;line-height:0}
+.al{white-space:nowrap;font-weight:700}
+
+/* key */
+.key{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.key div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fafbfc;font-size:.92rem}
+.key b.big{font-size:1.15rem;display:block}
+@media(max-width:700px){.key{grid-template-columns:1fr}}
+
+/* parents */
+.parents{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.parents{grid-template-columns:1fr}}
+.parent{border:2px solid var(--line);border-radius:16px;padding:16px}
+.ph{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.ph .who{font-family:var(--display);font-weight:800;font-size:1.2rem}
+.ph .gt{font-size:1.25rem;font-weight:700}
+.badge{min-width:62px;height:62px;padding:0 8px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.35rem;color:#fff;flex-shrink:0;transition:background .2s}
+.chipgroups{display:grid;gap:8px}
+.cg{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cg .lbl{width:78px;font-size:.8rem;font-weight:700;color:var(--muted)}
+.chip{font:inherit;font-size:.95rem;font-weight:600;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--accent)}
+.chip.on{color:#fff}
+.pnote{margin:12px 0 0;font-size:.9rem;background:#f8fafb;border-radius:10px;padding:8px 12px}
+
+/* steps */
+.steps{display:grid;grid-template-columns:1fr 1.25fr 1.2fr;gap:18px;align-items:start}
+@media(max-width:900px){.steps{grid-template-columns:1fr}}
+.step{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fcfdfd;height:100%}
+.step .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:.8rem;font-weight:700;margin-right:6px}
+.gam{display:flex;align-items:center;gap:10px;margin:10px 0}
+.gam .lab{width:64px;font-size:.82rem;font-weight:700;color:var(--muted)}
+.cell-g{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1rem;border:2px dashed #9aa6b2;background:#fff}
+.cell-g.egg{border-color:#e78fb0;background:#fff4f8}
+.cell-g.sperm{border-color:#7aa7e0;background:#f2f7ff}
+.pct{font-size:.78rem;color:var(--muted);text-align:center;margin-top:2px}
+
+table.ps{border-collapse:separate;border-spacing:6px;margin:4px auto 0}
+table.ps th{font-weight:700;font-size:1rem;padding:6px 8px;border-radius:10px}
+table.ps th.top{background:#fff4f8;border:2px dashed #e78fb0}
+table.ps th.side{background:#f2f7ff;border:2px dashed #7aa7e0}
+table.ps th.corner{font-size:.72rem;color:var(--muted);font-weight:600;line-height:1.3}
+table.ps td{width:104px;height:78px;text-align:center;border-radius:12px;border:2px solid transparent;transition:transform .2s,box-shadow .2s}
+table.ps td .g{font-weight:700;font-size:1.02rem}
+table.ps td .p{font-size:.82rem;font-weight:700;margin-top:2px}
+table.ps td.hit{transform:scale(1.07);box-shadow:0 0 0 4px #14212b}
+@media(max-width:420px){table.ps td{width:76px;height:66px}table.ps td .g{font-size:.9rem}}
+
+.out{display:grid;gap:8px;margin-top:6px}
+.orow{display:grid;grid-template-columns:72px 1fr 48px;align-items:center;gap:8px;font-size:.92rem}
+.orow .nm{font-weight:700}
+.bar{height:22px;background:#eef2f6;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:8px;transition:width .35s}
+.orow .v{font-weight:700;text-align:right}
+.orow.zero{color:#9aa6b2}
+.ratio{margin-top:12px;font-size:.92rem;background:#f8fafb;border-radius:10px;padding:8px 12px}
+
+/* explanation */
+.explain ol{margin:8px 0 0;padding-left:1.3em}
+.explain li{margin:6px 0}
+.callout{border-radius:12px;padding:10px 14px;margin-top:12px;font-size:.95rem}
+.callout.amber{background:var(--amber-soft);border:1px solid #f3cf95}
+.callout.teal{background:var(--soft);border:1px solid #a8dcd3}
+.callout.purple{background:var(--gAB-soft);border:1px solid #d6c3fb}
+
+/* babies */
+.btn{font:inherit;font-weight:700;border:0;border-radius:999px;padding:10px 20px;cursor:pointer;background:var(--accent);color:#fff}
+.btn:hover{background:var(--accent-2)}
+.btn.ghost{background:#fff;color:var(--muted);border:1px solid var(--line)}
+.btn.ghost:hover{background:#f3f5f7}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.baby{margin-top:12px;font-size:1rem;min-height:1.6em}
+.tally{display:grid;gap:8px;margin-top:12px}
+.trow{display:grid;grid-template-columns:72px 1fr 120px;align-items:center;gap:10px;font-size:.9rem}
+.trow .bars{display:grid;gap:3px}
+.trow .bars .bar{height:14px}
+.trow .bars .bar.exp i{opacity:.35}
+.legend{display:flex;gap:16px;font-size:.8rem;color:var(--muted);margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:#6b7785;margin-right:5px;vertical-align:-1px}
+.legend span.e::before{opacity:.35}
+.challenges{margin:6px 0 0;padding-left:1.3em}
+.challenges li{margin:6px 0}
+</style>
+</head>
+<body>
+<header><div class="hw">
+  <a class="back" href="../index.html#g10">← Chemistry Hub · Grade 10 work</a>
+  <div class="eyebrow">Grade 10 Science · Inheritance</div>
+  <h1>Blood Group Inheritance Simulator</h1>
+  <p class="sub">Pick the genotype of each parent. See the gametes they make, the Punnett square, and the chance of each blood group in their children.</p>
+</div></header>
+
+<main>
+  <div class="card">
+    <div class="kicker">The key</div>
+    <h2>One gene, three alleles</h2>
+    <p class="small" style="margin:0">The ABO blood group gene has <b>three</b> alleles (multiple alleles), but each person carries only <b>two</b> of them: one from each parent.</p>
+    <div class="key">
+      <div><b class="big" style="color:var(--gA)">I<sup>A</sup></b>Makes A antigens on red blood cells. <b>Dominant</b> over I<sup>O</sup>.</div>
+      <div><b class="big" style="color:var(--gB)">I<sup>B</sup></b>Makes B antigens. <b>Dominant</b> over I<sup>O</sup>. I<sup>A</sup> and I<sup>B</sup> are <b>codominant</b>: if both are present, both show.</div>
+      <div><b class="big" style="color:var(--gO)">I<sup>O</sup></b>Makes no antigen. <b>Recessive</b>: it only shows when there are two copies (I<sup>O</sup>I<sup>O</sup>). Some books write it as <b>i</b>.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="kicker">Step 1</div>
+    <h2>Choose the parents' genotypes</h2>
+    <div class="parents" id="parents"></div>
+  </div>
+
+  <div class="card">
+    <div class="kicker">Steps 2 to 4</div>
+    <h2>What happens when they have children</h2>
+    <div class="steps">
+      <div class="step"><h3><span class="n">2</span>Gametes</h3><div class="small">Meiosis separates the two alleles. Each egg or sperm gets just <b>one</b>.</div><div id="gametes"></div></div>
+      <div class="step"><h3><span class="n">3</span>Punnett square</h3><div class="small">Fertilisation joins one egg and one sperm. Each box is <b>one in four (25%)</b>.</div><div id="square"></div></div>
+      <div class="step"><h3><span class="n">4</span>Possible children</h3><div class="small">Chance of each blood group for <b>every</b> child.</div><div id="outcomes"></div></div>
+    </div>
+  </div>
+
+  <div class="card explain">
+    <div class="kicker">In plain words</div>
+    <h2>What's going on?</h2>
+    <ol id="explain"></ol>
+    <div id="callouts"></div>
+  </div>
+
+  <div class="card">
+    <div class="kicker">Test the chances</div>
+    <h2>Have some children</h2>
+    <p class="small" style="margin:0">Each child is a new, random event, like flipping coins. Have one child at a time and watch which Punnett square box is picked. Then have lots of children and compare what you get with what the Punnett square predicts.</p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="one">👶 Have a child</button>
+      <button class="btn" id="twenty" style="background:var(--accent-2)">Have 20 children</button>
+      <button class="btn ghost" id="clear">Clear</button>
+    </div>
+    <div class="baby" id="baby"></div>
+    <div class="tally" id="tally"></div>
+    <div class="legend"><span>Children so far</span><span class="e">Predicted by the Punnett square</span></div>
+  </div>
+
+  <div class="card">
+    <div class="kicker">Try these</div>
+    <h2>Challenges</h2>
+    <ol class="challenges">
+      <li>Two group A parents have a group O child. What must both parents' genotypes be? Set it up and check.</li>
+      <li>Find a pair of parents who could have children of <b>all four</b> blood groups.</li>
+      <li>A group AB parent has a child with a group O parent. Which blood groups can the children <b>not</b> have, and why?</li>
+      <li>Can a group O parent ever have a group AB child? Try every option for the other parent.</li>
+      <li>Have 20 children three times with the same parents. Why don't the results match the Punnett square exactly each time?</li>
+    </ol>
+  </div>
+</main>
+
+<script>
+const ORDER="ABO";
+const GROUP={AA:"A",AO:"A",BB:"B",BO:"B",AB:"AB",OO:"O"};
+const COLOR={A:"var(--gA)",B:"var(--gB)",AB:"var(--gAB)",O:"var(--gO)"};
+const SOFT={A:"var(--gA-soft)",B:"var(--gB-soft)",AB:"var(--gAB-soft)",O:"var(--gO-soft)"};
+const GROUPS=["A","B","AB","O"];
+const OPTIONS=[["Group A",["AA","AO"]],["Group B",["BB","BO"]],["Group AB",["AB"]],["Group O",["OO"]]];
+const I=a=>`<span class="al">I<sup>${a}</sup></span>`;
+const GT=g=>`<span class="al">I<sup>${g[0]}</sup>I<sup>${g[1]}</sup></span>`;
+const key=(x,y)=>[x,y].sort((p,q)=>ORDER.indexOf(p)-ORDER.indexOf(q)).join("");
+const P=[{name:"Mother",cell:"egg",cells:"eggs",g:"AO",emoji:"👩"},{name:"Father",cell:"sperm",cells:"sperm",g:"BO",emoji:"👨"}];
+const $=id=>document.getElementById(id);
+let tally={A:0,B:0,AB:0,O:0},born=0;
+
+function parentNote(p){
+  const g=p.g,grp=GROUP[g],[a,b]=g;
+  if(g==="AB") return `${p.name} has ${I("A")} and ${I("B")}. They are <b>codominant</b>, so both show: group <b>AB</b>.`;
+  if(g==="OO") return `${p.name} has two copies of the recessive ${I("O")}, so nothing masks it: group <b>O</b>.`;
+  if(a===b) return `${p.name} has two ${I(a)} alleles (<b>homozygous</b>): group <b>${grp}</b>.`;
+  return `${p.name} has ${I(a)} and ${I("O")} (<b>heterozygous</b>). ${I(a)} is dominant, so ${I("O")} is hidden: group <b>${grp}</b>. ${p.name} is a <b>carrier</b> of ${I("O")}.`;
+}
+
+function renderParents(){
+  $("parents").innerHTML=P.map((p,i)=>{
+    const grp=GROUP[p.g];
+    return `<div class="parent" style="border-color:${COLOR[grp]}">
+      <div class="ph"><div class="badge" style="background:${COLOR[grp]}">${grp}</div>
+        <div><div class="who">${p.emoji} ${p.name}</div><div class="gt">${GT(p.g)} <span class="small">→ group ${grp}</span></div></div></div>
+      <div class="chipgroups">${OPTIONS.map(([lbl,gs])=>`<div class="cg"><span class="lbl">${lbl}</span>${gs.map(g=>{
+        const on=g===p.g,c=COLOR[GROUP[g]];
+        return `<button class="chip${on?" on":""}" data-p="${i}" data-g="${g}" aria-pressed="${on}" style="${on?`background:${c};border-color:${c}`:""}">${GT(g)}</button>`}).join("")}</div>`).join("")}</div>
+      <p class="pnote">${parentNote(p)}</p></div>`;
+  }).join("");
+  document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{P[+b.dataset.p].g=b.dataset.g;clearKids();render();});
+}
+
+function cross(){
+  const m=[...P[0].g],f=[...P[1].g];
+  return f.map(fa=>m.map(ma=>{const k=key(ma,fa);return{k,grp:GROUP[k]};}));
+}
+
+function render(){
+  renderParents();
+  const m=[...P[0].g],f=[...P[1].g],grid=cross();
+  // gametes
+  $("gametes").innerHTML=P.map((p,i)=>{
+    const al=[...p.g],same=al[0]===al[1];
+    return `<div class="gam"><span class="lab">${p.name}'s ${p.cells}</span>${al.map(a=>`<div><div class="cell-g ${p.cell}">${I(a)}</div><div class="pct">50%</div></div>`).join("")}</div>
+      <div class="small" style="margin:-4px 0 8px 74px">${same?`Both the same: every ${p.cell} carries ${I(al[0])}.`:`Half carry ${I(al[0])}, half carry ${I(al[1])}.`}</div>`;
+  }).join("");
+  // square
+  $("square").innerHTML=`<table class="ps"><tr><th class="corner">Sperm ↓<br>Eggs →</th>${m.map(a=>`<th class="top">${I(a)}</th>`).join("")}</tr>`+
+    grid.map((row,r)=>`<tr><th class="side">${I(f[r])}</th>${row.map((c,ci)=>`<td id="c${r}${ci}" style="background:${SOFT[c.grp]};border-color:${COLOR[c.grp]}"><div class="g">${GT(c.k)}</div><div class="p" style="color:${COLOR[c.grp]}">Group ${c.grp}</div></td>`).join("")}</tr>`).join("")+`</table>`;
+  // outcomes
+  const cnt={A:0,B:0,AB:0,O:0},gcnt={};
+  grid.flat().forEach(c=>{cnt[c.grp]++;gcnt[c.k]=(gcnt[c.k]||0)+1;});
+  $("outcomes").innerHTML=`<div class="out">${GROUPS.map(g=>`<div class="orow${cnt[g]?"":" zero"}"><span class="nm" style="${cnt[g]?`color:${COLOR[g]}`:""}">Group ${g}</span><div class="bar"><i style="width:${cnt[g]*25}%;background:${COLOR[g]}"></i></div><span class="v">${cnt[g]*25}%</span></div>`).join("")}</div>
+    <div class="ratio"><b>Genotype ratio:</b> ${ratio(Object.fromEntries(Object.keys(gcnt).sort().map(k=>[k,gcnt[k]])),k=>GT(k))}<br><b>Phenotype ratio:</b> ${ratio(Object.fromEntries(GROUPS.filter(g=>cnt[g]).map(g=>[g,cnt[g]])),g=>"group "+g)}</div>`;
+  explain(cnt,grid);
+  renderTally(cnt);
+}
+
+function ratio(obj,lab){
+  const ks=Object.keys(obj);
+  const vals=ks.map(k=>obj[k]),gcd=(a,b)=>b?gcd(b,a%b):a,d=vals.reduce(gcd);
+  if(ks.length===1) return `all ${lab(ks[0])}`;
+  return ks.map(k=>`${obj[k]/d} ${lab(k)}`).join(" : ");
+}
+
+function explain(cnt,grid){
+  const [M,F]=P,possible=GROUPS.filter(g=>cnt[g]),impossible=GROUPS.filter(g=>!cnt[g]);
+  const gam=p=>{const[a,b]=p.g;return a===b?`every ${p.cell} carries ${I(a)}`:`half of the ${p.cells} carry ${I(a)} and half carry ${I(b)}`;};
+  const items=[
+    `<b>The parents.</b> ${parentNote(M)} ${parentNote(F)}`,
+    `<b>Making gametes.</b> In meiosis the two alleles separate, so each gamete gets only one. ${M.name}: ${gam(M)}. ${F.name}: ${gam(F)}.`,
+    `<b>Fertilisation.</b> Each child gets one allele from the egg and one from the sperm. Which egg meets which sperm is random, so each of the 4 boxes in the Punnett square has the same chance: 1 in 4, or 25%.`,
+    `<b>The result.</b> ${possible.length===1?`Every child will be group <b>${possible[0]}</b> (100%).`:`Each child could be ${possible.map(g=>`group <b>${g}</b> (${cnt[g]*25}%)`).join(", ").replace(/, ([^,]*)$/," or $1")}.`}${impossible.length?` No child can be ${impossible.map(g=>"group "+g).join(" or ")}.`:""}`
+  ];
+  $("explain").innerHTML=items.map(x=>`<li>${x}</li>`).join("");
+  const co=[];
+  const hasO=g=>g.includes("O");
+  if(cnt.O && M.g!=="OO" && F.g!=="OO") co.push(["amber",`<b>Surprise!</b> Neither parent is group O, but a group O child is possible. Both parents carry a hidden recessive ${I("O")}. A child who gets ${I("O")} from both parents is ${GT("OO")}: group O.`]);
+  if(cnt.AB && M.g!=="AB" && F.g!=="AB") co.push(["purple",`<b>Codominance.</b> A child who gets ${I("A")} from one parent and ${I("B")} from the other is group AB. Neither allele is dominant over the other, so <b>both</b> A and B antigens show.`]);
+  if(!cnt.O && (hasO(M.g)||hasO(F.g))) co.push(["teal",`<b>Why no group O?</b> To be group O a child needs ${I("O")} from <b>both</b> parents. ${!hasO(M.g)?M.name:F.name} has no ${I("O")} to pass on.`]);
+  if(!cnt.O && !hasO(M.g) && !hasO(F.g)) co.push(["teal",`<b>Why no group O?</b> To be group O a child needs ${I("O")} from both parents, and neither parent has one.`]);
+  if(possible.length>1) co.push(["teal",`<b>Remember:</b> these are <b>chances for each child</b>, not a promise about a whole family. A family with four children will not always get exactly one of each. Try the “Have some children” section below.`]);
+  $("callouts").innerHTML=co.map(([c,t])=>`<div class="callout ${c}">${t}</div>`).join("");
+}
+
+function renderTally(cnt){
+  cnt=cnt||(()=>{const c={A:0,B:0,AB:0,O:0};cross().flat().forEach(x=>c[x.grp]++);return c;})();
+  $("tally").innerHTML=GROUPS.map(g=>{
+    const obs=born?tally[g]/born*100:0;
+    return `<div class="trow"><span style="font-weight:700;color:${COLOR[g]}">Group ${g}</span>
+      <div class="bars"><div class="bar"><i style="width:${obs}%;background:${COLOR[g]}"></i></div><div class="bar exp"><i style="width:${cnt[g]*25}%;background:${COLOR[g]}"></i></div></div>
+      <span class="small"><b style="color:var(--ink)">${tally[g]}</b> of ${born} (${born?Math.round(obs):0}%)<br>predicted ${cnt[g]*25}%</span></div>`;
+  }).join("");
+}
+
+function haveChild(show){
+  const r=Math.random()<.5?0:1,c=Math.random()<.5?0:1,cell=cross()[r][c];
+  tally[cell.grp]++;born++;
+  if(show){
+    document.querySelectorAll("table.ps td").forEach(td=>td.classList.remove("hit"));
+    const td=$("c"+r+c);if(td){td.classList.add("hit");setTimeout(()=>td.classList.remove("hit"),1400);}
+    const egg=[...P[0].g][c],sperm=[...P[1].g][r];
+    $("baby").innerHTML=`Child ${born}: egg ${I(egg)} + sperm ${I(sperm)} → ${GT(cell.k)}, <b style="color:${COLOR[cell.grp]}">group ${cell.grp}</b>`;
+  }
+}
+function clearKids(){tally={A:0,B:0,AB:0,O:0};born=0;$("baby").innerHTML="";}
+$("one").onclick=()=>{haveChild(true);renderTally();};
+$("twenty").onclick=()=>{for(let i=0;i<20;i++)haveChild(false);$("baby").innerHTML=`You now have <b>${born}</b> children. Compare the two bars for each group.`;renderTally();};
+$("clear").onclick=()=>{clearKids();renderTally();};
+render();
+</script>
+</body>
+</html>
