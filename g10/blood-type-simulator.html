@@ -47,7 +47,6 @@ sup{font-size:.68em;line-height:0}
 .cg .lbl{width:78px;font-size:.8rem;font-weight:700;color:var(--muted)}
 .chip{font:inherit;font-size:.95rem;font-weight:600;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
 .chip:hover{border-color:var(--accent)}
-.chip.on{color:#fff}
 .pnote{margin:12px 0 0;font-size:.9rem;background:#f8fafb;border-radius:10px;padding:8px 12px}
 
 /* steps */
@@ -107,6 +106,25 @@ table.ps td.hit{transform:scale(1.07);box-shadow:0 0 0 4px #14212b}
 .legend span.e::before{opacity:.35}
 .challenges{margin:6px 0 0;padding-left:1.3em}
 .challenges li{margin:6px 0}
+.toggle{display:flex;align-items:center;gap:10px;margin:6px 0 14px;font-weight:600;cursor:pointer;width:fit-content;background:#f8fafb;border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 8px}
+.toggle input{position:absolute;opacity:0;width:0;height:0}
+.toggle .sw{width:40px;height:22px;border-radius:99px;background:#cbd3db;position:relative;transition:background .2s;flex-shrink:0}
+.toggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle input:checked+.sw{background:var(--accent)}
+.toggle input:checked+.sw::after{left:21px}
+.toggle input:focus-visible+.sw{outline:3px solid #99e0d6}
+.rhkey{display:none;margin-top:10px}
+body.rh .rhkey{display:grid}
+.rhrow{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.sq2{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
+table.ps.small td{height:58px}
+.rhpos{background:#e7f6ec!important;border-color:#15803d!important}
+.rhneg{background:#f1f3f5!important;border-color:#6b7785!important}
+.combo{margin-top:12px}
+.combo .orow{grid-template-columns:52px 1fr 64px}
+.calc{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:#f1f5f9;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.challenges li.rhonly{display:none}
+body.rh .challenges li.rhonly{display:list-item}
 </style>
 </head>
 <body>
@@ -114,7 +132,7 @@ table.ps td.hit{transform:scale(1.07);box-shadow:0 0 0 4px #14212b}
   <a class="back" href="../index.html#g10">← Chemistry Hub · Grade 10 work</a>
   <div class="eyebrow">Grade 10 Science · Inheritance</div>
   <h1>Blood Group Inheritance Simulator</h1>
-  <p class="sub">Pick the genotype of each parent. See the gametes they make, the Punnett square, and the chance of each blood group in their children.</p>
+  <p class="sub">Pick the genotype of each parent. See the gametes they make, the Punnett square, and the chance of each blood group in their children. Switch on the Rh factor to see full blood types like A+ and O−.</p>
 </div></header>
 
 <main>
@@ -127,11 +145,15 @@ table.ps td.hit{transform:scale(1.07);box-shadow:0 0 0 4px #14212b}
       <div><b class="big" style="color:var(--gB)">I<sup>B</sup></b>Makes B antigens. <b>Dominant</b> over I<sup>O</sup>. I<sup>A</sup> and I<sup>B</sup> are <b>codominant</b>: if both are present, both show.</div>
       <div><b class="big" style="color:var(--gO)">I<sup>O</sup></b>Makes no antigen. <b>Recessive</b>: it only shows when there are two copies (I<sup>O</sup>I<sup>O</sup>). Some books write it as <b>i</b>.</div>
     </div>
+    <div class="key rhkey">
+      <div style="grid-column:1/-1;background:#f3faf6;border-color:#bfe3cc"><b>The Rh factor is a second, separate gene</b> (on a different chromosome from the ABO gene), so it is inherited <b>independently</b>. It has two alleles: <b class="al" style="color:#15803d">D</b> makes the Rh antigen (<b>Rh positive, +</b>) and is <b>dominant</b>. <b class="al" style="color:#4b5563">d</b> makes no Rh antigen and is <b>recessive</b>, so only <b>dd</b> is <b>Rh negative (−)</b>. Some books write these as R and r. A full blood type such as <b>A+</b> or <b>O−</b> combines both genes.</div>
+    </div>
   </div>
 
   <div class="card">
     <div class="kicker">Step 1</div>
     <h2>Choose the parents' genotypes</h2>
+    <label class="toggle"><input type="checkbox" id="rhToggle"><span class="sw"></span>Include the Rh factor (+/−)</label>
     <div class="parents" id="parents"></div>
   </div>
 
@@ -175,6 +197,8 @@ table.ps td.hit{transform:scale(1.07);box-shadow:0 0 0 4px #14212b}
       <li>A group AB parent has a child with a group O parent. Which blood groups can the children <b>not</b> have, and why?</li>
       <li>Can a group O parent ever have a group AB child? Try every option for the other parent.</li>
       <li>Have 20 children three times with the same parents. Why don't the results match the Punnett square exactly each time?</li>
+      <li class="rhonly">Two Rh positive (+) parents have an Rh negative (−) child. What are both parents' Rh genotypes?</li>
+      <li class="rhonly">Find parents whose children could be <b>O−</b>. What is the smallest chance of O− you can find that is not 0%? And the largest?</li>
     </ol>
   </div>
 </main>
@@ -186,111 +210,152 @@ const COLOR={A:"var(--gA)",B:"var(--gB)",AB:"var(--gAB)",O:"var(--gO)"};
 const SOFT={A:"var(--gA-soft)",B:"var(--gB-soft)",AB:"var(--gAB-soft)",O:"var(--gO-soft)"};
 const GROUPS=["A","B","AB","O"];
 const OPTIONS=[["Group A",["AA","AO"]],["Group B",["BB","BO"]],["Group AB",["AB"]],["Group O",["OO"]]];
+const RHG=["DD","Dd","dd"],RH=g=>g.includes("D")?"+":"−",RHN=g=>g.includes("D")?"Rh positive (+)":"Rh negative (−)";
 const I=a=>`<span class="al">I<sup>${a}</sup></span>`;
 const GT=g=>`<span class="al">I<sup>${g[0]}</sup>I<sup>${g[1]}</sup></span>`;
+const DG=g=>`<span class="al">${g}</span>`;
 const key=(x,y)=>[x,y].sort((p,q)=>ORDER.indexOf(p)-ORDER.indexOf(q)).join("");
-const P=[{name:"Mother",cell:"egg",cells:"eggs",g:"AO",emoji:"👩"},{name:"Father",cell:"sperm",cells:"sperm",g:"BO",emoji:"👨"}];
+const rkey=(x,y)=>[x,y].sort().join("");   // "D" sorts before "d"
+const pc=x=>(Math.round(x*100)/100)+"%";
+const P=[{name:"Mother",cell:"egg",cells:"eggs",g:"AO",rh:"Dd",emoji:"👩"},{name:"Father",cell:"sperm",cells:"sperm",g:"BO",rh:"Dd",emoji:"👨"}];
 const $=id=>document.getElementById(id);
-let tally={A:0,B:0,AB:0,O:0},born=0;
+let rhOn=false,tally={},born=0;
 
+function label(p){return GROUP[p.g]+(rhOn?RH(p.rh):"");}
 function parentNote(p){
-  const g=p.g,grp=GROUP[g],[a,b]=g;
-  if(g==="AB") return `${p.name} has ${I("A")} and ${I("B")}. They are <b>codominant</b>, so both show: group <b>AB</b>.`;
-  if(g==="OO") return `${p.name} has two copies of the recessive ${I("O")}, so nothing masks it: group <b>O</b>.`;
-  if(a===b) return `${p.name} has two ${I(a)} alleles (<b>homozygous</b>): group <b>${grp}</b>.`;
-  return `${p.name} has ${I(a)} and ${I("O")} (<b>heterozygous</b>). ${I(a)} is dominant, so ${I("O")} is hidden: group <b>${grp}</b>. ${p.name} is a <b>carrier</b> of ${I("O")}.`;
+  const g=p.g,grp=GROUP[g],[a,b]=g;let t;
+  if(g==="AB") t=`${p.name} has ${I("A")} and ${I("B")}. They are <b>codominant</b>, so both show: group <b>AB</b>.`;
+  else if(g==="OO") t=`${p.name} has two copies of the recessive ${I("O")}, so nothing masks it: group <b>O</b>.`;
+  else if(a===b) t=`${p.name} has two ${I(a)} alleles (<b>homozygous</b>): group <b>${grp}</b>.`;
+  else t=`${p.name} has ${I(a)} and ${I("O")} (<b>heterozygous</b>). ${I(a)} is dominant, so ${I("O")} is hidden: group <b>${grp}</b>. ${p.name} is a <b>carrier</b> of ${I("O")}.`;
+  if(rhOn){
+    if(p.rh==="DD") t+=` Rh genotype ${DG("DD")}: <b>Rh positive</b>.`;
+    else if(p.rh==="Dd") t+=` Rh genotype ${DG("Dd")}: D is dominant, so <b>Rh positive</b>, but carries a hidden d.`;
+    else t+=` Rh genotype ${DG("dd")}: two recessive alleles, so <b>Rh negative</b>.`;
+    t+=` Full blood type: <b>${label(p)}</b>.`;
+  }
+  return t;
 }
 
 function renderParents(){
   $("parents").innerHTML=P.map((p,i)=>{
     const grp=GROUP[p.g];
     return `<div class="parent" style="border-color:${COLOR[grp]}">
-      <div class="ph"><div class="badge" style="background:${COLOR[grp]}">${grp}</div>
-        <div><div class="who">${p.emoji} ${p.name}</div><div class="gt">${GT(p.g)} <span class="small">→ group ${grp}</span></div></div></div>
+      <div class="ph"><div class="badge" style="background:${COLOR[grp]}">${label(p)}</div>
+        <div><div class="who">${p.emoji} ${p.name}</div><div class="gt">${GT(p.g)}${rhOn?" "+DG(p.rh):""} <span class="small">→ ${rhOn?"blood type":"group"} ${label(p)}</span></div></div></div>
       <div class="chipgroups">${OPTIONS.map(([lbl,gs])=>`<div class="cg"><span class="lbl">${lbl}</span>${gs.map(g=>{
         const on=g===p.g,c=COLOR[GROUP[g]];
-        return `<button class="chip${on?" on":""}" data-p="${i}" data-g="${g}" aria-pressed="${on}" style="${on?`background:${c};border-color:${c}`:""}">${GT(g)}</button>`}).join("")}</div>`).join("")}</div>
+        return `<button class="chip" data-p="${i}" data-g="${g}" aria-pressed="${on}" style="${on?`background:${c};border-color:${c};color:#fff`:""}">${GT(g)}</button>`}).join("")}</div>`).join("")}
+      ${rhOn?`<div class="cg rhrow"><span class="lbl">Rh factor</span>${RHG.map(g=>{const on=g===p.rh,c=g==="dd"?"#4b5563":"#15803d";
+        return `<button class="chip" data-p="${i}" data-rh="${g}" aria-pressed="${on}" style="${on?`background:${c};border-color:${c};color:#fff`:""}">${DG(g)} <span style="font-weight:500;font-size:.8em">(${RH(g)})</span></button>`}).join("")}</div>`:""}</div>
       <p class="pnote">${parentNote(p)}</p></div>`;
   }).join("");
-  document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{P[+b.dataset.p].g=b.dataset.g;clearKids();render();});
+  document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
+    const p=P[+b.dataset.p]; if(b.dataset.g)p.g=b.dataset.g; else p.rh=b.dataset.rh; clearKids();render();});
 }
 
-function cross(){
-  const m=[...P[0].g],f=[...P[1].g];
-  return f.map(fa=>m.map(ma=>{const k=key(ma,fa);return{k,grp:GROUP[k]};}));
+function cross(){const m=[...P[0].g],f=[...P[1].g];return f.map(fa=>m.map(ma=>{const k=key(ma,fa);return{k,grp:GROUP[k]};}));}
+function rcross(){const m=[...P[0].rh],f=[...P[1].rh];return f.map(fa=>m.map(ma=>{const k=rkey(ma,fa);return{k,s:RH(k)};}));}
+function counts(){
+  const c={A:0,B:0,AB:0,O:0},r={"+":0,"−":0};cross().flat().forEach(x=>c[x.grp]++);rcross().flat().forEach(x=>r[x.s]++);
+  const combo={};GROUPS.forEach(g=>["+","−"].forEach(s=>combo[g+s]=c[g]*25*r[s]*25/100));
+  return {c,r,combo};
 }
+function predicted(){const{c,combo}=counts();if(!rhOn){const o={};GROUPS.forEach(g=>o[g]=c[g]*25);return o;}return combo;}
+const colorOf=t=>COLOR[t.replace(/[+−]/,"")];
 
 function render(){
+  document.body.classList.toggle("rh",rhOn);
   renderParents();
   const m=[...P[0].g],f=[...P[1].g],grid=cross();
-  // gametes
-  $("gametes").innerHTML=P.map((p,i)=>{
-    const al=[...p.g],same=al[0]===al[1];
+  $("gametes").innerHTML=P.map(p=>{
+    const al=[...p.g],same=al[0]===al[1],rl=[...p.rh],rs=rl[0]===rl[1];
     return `<div class="gam"><span class="lab">${p.name}'s ${p.cells}</span>${al.map(a=>`<div><div class="cell-g ${p.cell}">${I(a)}</div><div class="pct">50%</div></div>`).join("")}</div>
-      <div class="small" style="margin:-4px 0 8px 74px">${same?`Both the same: every ${p.cell} carries ${I(al[0])}.`:`Half carry ${I(al[0])}, half carry ${I(al[1])}.`}</div>`;
+      <div class="small" style="margin:-4px 0 8px 74px">${same?`Every ${p.cell} carries ${I(al[0])}.`:`Half carry ${I(al[0])}, half carry ${I(al[1])}.`}${rhOn?` Each also carries one Rh allele: ${rs?`all carry ${DG(rl[0])}`:`half ${DG("D")}, half ${DG("d")}`}.`:""}</div>`;
   }).join("");
-  // square
-  $("square").innerHTML=`<table class="ps"><tr><th class="corner">Sperm ↓<br>Eggs →</th>${m.map(a=>`<th class="top">${I(a)}</th>`).join("")}</tr>`+
+  let sq=`${rhOn?'<div class="small" style="margin-top:8px"><b>ABO gene</b></div>':""}<table class="ps"><tr><th class="corner">Sperm ↓<br>Eggs →</th>${m.map(a=>`<th class="top">${I(a)}</th>`).join("")}</tr>`+
     grid.map((row,r)=>`<tr><th class="side">${I(f[r])}</th>${row.map((c,ci)=>`<td id="c${r}${ci}" style="background:${SOFT[c.grp]};border-color:${COLOR[c.grp]}"><div class="g">${GT(c.k)}</div><div class="p" style="color:${COLOR[c.grp]}">Group ${c.grp}</div></td>`).join("")}</tr>`).join("")+`</table>`;
-  // outcomes
-  const cnt={A:0,B:0,AB:0,O:0},gcnt={};
-  grid.flat().forEach(c=>{cnt[c.grp]++;gcnt[c.k]=(gcnt[c.k]||0)+1;});
-  $("outcomes").innerHTML=`<div class="out">${GROUPS.map(g=>`<div class="orow${cnt[g]?"":" zero"}"><span class="nm" style="${cnt[g]?`color:${COLOR[g]}`:""}">Group ${g}</span><div class="bar"><i style="width:${cnt[g]*25}%;background:${COLOR[g]}"></i></div><span class="v">${cnt[g]*25}%</span></div>`).join("")}</div>
-    <div class="ratio"><b>Genotype ratio:</b> ${ratio(Object.fromEntries(Object.keys(gcnt).sort().map(k=>[k,gcnt[k]])),k=>GT(k))}<br><b>Phenotype ratio:</b> ${ratio(Object.fromEntries(GROUPS.filter(g=>cnt[g]).map(g=>[g,cnt[g]])),g=>"group "+g)}</div>`;
-  explain(cnt,grid);
-  renderTally(cnt);
+  if(rhOn){
+    const rm=[...P[0].rh],rf=[...P[1].rh];
+    sq+=`<div class="sq2"><div class="small"><b>Rh gene</b> (separate, so it gets its own square)</div><table class="ps small"><tr><th class="corner">Sperm ↓<br>Eggs →</th>${rm.map(a=>`<th class="top">${DG(a)}</th>`).join("")}</tr>`+
+    rcross().map((row,r)=>`<tr><th class="side">${DG(rf[r])}</th>${row.map((c,ci)=>`<td id="r${r}${ci}" class="${c.s==="+"?"rhpos":"rhneg"}"><div class="g">${DG(c.k)}</div><div class="p">Rh ${c.s}</div></td>`).join("")}</tr>`).join("")+`</table></div>`;
+  }
+  $("square").innerHTML=sq;
+  const {c:cnt,r:rcnt,combo}=counts(),gcnt={};
+  grid.flat().forEach(c=>{gcnt[c.k]=(gcnt[c.k]||0)+1;});
+  let out=`${rhOn?'<div class="small" style="margin-top:8px"><b>ABO blood group</b></div>':""}<div class="out">${GROUPS.map(g=>bar("Group "+g,cnt[g]*25,COLOR[g])).join("")}</div>`;
+  if(rhOn){
+    out+=`<div class="small" style="margin-top:10px"><b>Rh factor</b></div><div class="out">${bar("Rh +",rcnt["+"]*25,"#15803d")}${bar("Rh −",rcnt["−"]*25,"#6b7785")}</div>
+      <div class="combo"><div class="small"><b>Full blood type</b> = ABO chance × Rh chance</div><div class="out">${Object.keys(combo).filter(t=>combo[t]>0).sort((a,b)=>combo[b]-combo[a]).map(t=>bar(t,combo[t],colorOf(t))).join("")}</div></div>`;
+  }
+  out+=`<div class="ratio"><b>ABO genotype ratio:</b> ${ratio(Object.fromEntries(Object.keys(gcnt).sort().map(k=>[k,gcnt[k]])),k=>GT(k))}<br><b>ABO phenotype ratio:</b> ${ratio(Object.fromEntries(GROUPS.filter(g=>cnt[g]).map(g=>[g,cnt[g]])),g=>"group "+g)}${rhOn?`<br><b>Rh phenotype ratio:</b> ${ratio(Object.fromEntries(["+","−"].filter(s=>rcnt[s]).map(s=>[s,rcnt[s]])),s=>"Rh "+s)}`:""}</div>`;
+  $("outcomes").innerHTML=out;
+  explain(cnt,rcnt,combo);
+  renderTally();
 }
+function bar(name,v,col){return `<div class="orow${v?"":" zero"}"><span class="nm" style="${v?`color:${col}`:""}">${name}</span><div class="bar"><i style="width:${v}%;background:${col}"></i></div><span class="v">${pc(v)}</span></div>`;}
 
 function ratio(obj,lab){
-  const ks=Object.keys(obj);
-  const vals=ks.map(k=>obj[k]),gcd=(a,b)=>b?gcd(b,a%b):a,d=vals.reduce(gcd);
+  const ks=Object.keys(obj),vals=ks.map(k=>obj[k]),gcd=(a,b)=>b?gcd(b,a%b):a,d=vals.reduce(gcd);
   if(ks.length===1) return `all ${lab(ks[0])}`;
   return ks.map(k=>`${obj[k]/d} ${lab(k)}`).join(" : ");
 }
 
-function explain(cnt,grid){
+function explain(cnt,rcnt,combo){
   const [M,F]=P,possible=GROUPS.filter(g=>cnt[g]),impossible=GROUPS.filter(g=>!cnt[g]);
   const gam=p=>{const[a,b]=p.g;return a===b?`every ${p.cell} carries ${I(a)}`:`half of the ${p.cells} carry ${I(a)} and half carry ${I(b)}`;};
   const items=[
     `<b>The parents.</b> ${parentNote(M)} ${parentNote(F)}`,
     `<b>Making gametes.</b> In meiosis the two alleles separate, so each gamete gets only one. ${M.name}: ${gam(M)}. ${F.name}: ${gam(F)}.`,
     `<b>Fertilisation.</b> Each child gets one allele from the egg and one from the sperm. Which egg meets which sperm is random, so each of the 4 boxes in the Punnett square has the same chance: 1 in 4, or 25%.`,
-    `<b>The result.</b> ${possible.length===1?`Every child will be group <b>${possible[0]}</b> (100%).`:`Each child could be ${possible.map(g=>`group <b>${g}</b> (${cnt[g]*25}%)`).join(", ").replace(/, ([^,]*)$/," or $1")}.`}${impossible.length?` No child can be ${impossible.map(g=>"group "+g).join(" or ")}.`:""}`
+    `<b>The ABO result.</b> ${possible.length===1?`Every child will be group <b>${possible[0]}</b> (100%).`:`Each child could be ${possible.map(g=>`group <b>${g}</b> (${cnt[g]*25}%)`).join(", ").replace(/, ([^,]*)$/," or $1")}.`}${impossible.length?` No child can be ${impossible.map(g=>"group "+g).join(" or ")}.`:""}`
   ];
+  if(rhOn){
+    const rp=rcnt["+"]*25,rn=rcnt["−"]*25;
+    items.push(`<b>The Rh result.</b> The Rh gene is on a <b>different chromosome</b>, so it is sorted into gametes independently of the ABO gene (independent assortment). Its own Punnett square gives ${rn===0?`<b>Rh +</b> for every child (100%)`:rp===0?`<b>Rh −</b> for every child (100%)`:`<b>Rh +</b> ${rp}% and <b>Rh −</b> ${rn}%`}.`);
+    const best=Object.keys(combo).filter(t=>combo[t]>0).sort((a,b)=>combo[b]-combo[a])[0],g=best.replace(/[+−]/,""),s=best.slice(-1);
+    items.push(`<b>Putting them together.</b> Because the genes are inherited separately, we <b>multiply</b> the chances. For example, the chance of <b>${best}</b> is <span class="calc">${cnt[g]*25}% × ${rcnt[s]*25}% = ${pc(combo[best])}</span>.`);
+  }
   $("explain").innerHTML=items.map(x=>`<li>${x}</li>`).join("");
-  const co=[];
-  const hasO=g=>g.includes("O");
+  const co=[],hasO=g=>g.includes("O");
   if(cnt.O && M.g!=="OO" && F.g!=="OO") co.push(["amber",`<b>Surprise!</b> Neither parent is group O, but a group O child is possible. Both parents carry a hidden recessive ${I("O")}. A child who gets ${I("O")} from both parents is ${GT("OO")}: group O.`]);
+  if(rhOn && rcnt["−"] && M.rh!=="dd" && F.rh!=="dd") co.push(["amber",`<b>Rh surprise!</b> Both parents are Rh positive, but an Rh negative child is possible. Both carry a hidden recessive ${DG("d")}. A child who gets ${DG("d")} from both is ${DG("dd")}: Rh negative.`]);
   if(cnt.AB && M.g!=="AB" && F.g!=="AB") co.push(["purple",`<b>Codominance.</b> A child who gets ${I("A")} from one parent and ${I("B")} from the other is group AB. Neither allele is dominant over the other, so <b>both</b> A and B antigens show.`]);
   if(!cnt.O && (hasO(M.g)||hasO(F.g))) co.push(["teal",`<b>Why no group O?</b> To be group O a child needs ${I("O")} from <b>both</b> parents. ${!hasO(M.g)?M.name:F.name} has no ${I("O")} to pass on.`]);
   if(!cnt.O && !hasO(M.g) && !hasO(F.g)) co.push(["teal",`<b>Why no group O?</b> To be group O a child needs ${I("O")} from both parents, and neither parent has one.`]);
-  if(possible.length>1) co.push(["teal",`<b>Remember:</b> these are <b>chances for each child</b>, not a promise about a whole family. A family with four children will not always get exactly one of each. Try the “Have some children” section below.`]);
+  if(rhOn && !rcnt["−"] && (M.rh.includes("d")||F.rh.includes("d"))) co.push(["teal",`<b>Why no Rh negative?</b> To be Rh − a child needs ${DG("d")} from <b>both</b> parents. ${M.rh==="DD"?M.name:F.name} is ${DG("DD")} and can only pass on ${DG("D")}.`]);
+  const n=Object.values(predicted()).filter(v=>v>0).length;
+  if(n>1) co.push(["teal",`<b>Remember:</b> these are <b>chances for each child</b>, not a promise about a whole family. A family with four children will not always get exactly one of each. Try the “Have some children” section below.`]);
   $("callouts").innerHTML=co.map(([c,t])=>`<div class="callout ${c}">${t}</div>`).join("");
 }
 
-function renderTally(cnt){
-  cnt=cnt||(()=>{const c={A:0,B:0,AB:0,O:0};cross().flat().forEach(x=>c[x.grp]++);return c;})();
-  $("tally").innerHTML=GROUPS.map(g=>{
-    const obs=born?tally[g]/born*100:0;
-    return `<div class="trow"><span style="font-weight:700;color:${COLOR[g]}">Group ${g}</span>
-      <div class="bars"><div class="bar"><i style="width:${obs}%;background:${COLOR[g]}"></i></div><div class="bar exp"><i style="width:${cnt[g]*25}%;background:${COLOR[g]}"></i></div></div>
-      <span class="small"><b style="color:var(--ink)">${tally[g]}</b> of ${born} (${born?Math.round(obs):0}%)<br>predicted ${cnt[g]*25}%</span></div>`;
+function renderTally(){
+  const pred=predicted(),types=Object.keys(pred).filter(t=>pred[t]>0||tally[t]);
+  $("tally").innerHTML=types.map(t=>{
+    const obs=born?(tally[t]||0)/born*100:0,col=colorOf(t);
+    return `<div class="trow"><span style="font-weight:700;color:${col}">${rhOn?t:"Group "+t}</span>
+      <div class="bars"><div class="bar"><i style="width:${obs}%;background:${col}"></i></div><div class="bar exp"><i style="width:${pred[t]}%;background:${col}"></i></div></div>
+      <span class="small"><b style="color:var(--ink)">${tally[t]||0}</b> of ${born} (${born?Math.round(obs):0}%)<br>predicted ${pc(pred[t])}</span></div>`;
   }).join("");
 }
 
 function haveChild(show){
   const r=Math.random()<.5?0:1,c=Math.random()<.5?0:1,cell=cross()[r][c];
-  tally[cell.grp]++;born++;
+  const rr=Math.random()<.5?0:1,rc=Math.random()<.5?0:1,rcell=rcross()[rr][rc];
+  const t=cell.grp+(rhOn?rcell.s:"");tally[t]=(tally[t]||0)+1;born++;
   if(show){
     document.querySelectorAll("table.ps td").forEach(td=>td.classList.remove("hit"));
-    const td=$("c"+r+c);if(td){td.classList.add("hit");setTimeout(()=>td.classList.remove("hit"),1400);}
+    const hits=[$("c"+r+c)];if(rhOn)hits.push($("r"+rr+rc));
+    hits.forEach(td=>{if(td){td.classList.add("hit");setTimeout(()=>td.classList.remove("hit"),1400);}});
     const egg=[...P[0].g][c],sperm=[...P[1].g][r];
-    $("baby").innerHTML=`Child ${born}: egg ${I(egg)} + sperm ${I(sperm)} → ${GT(cell.k)}, <b style="color:${COLOR[cell.grp]}">group ${cell.grp}</b>`;
+    const re=[...P[0].rh][rc],rs=[...P[1].rh][rr];
+    $("baby").innerHTML=`Child ${born}: egg ${I(egg)}${rhOn?" "+DG(re):""} + sperm ${I(sperm)}${rhOn?" "+DG(rs):""} → ${GT(cell.k)}${rhOn?" "+DG(rcell.k):""}, <b style="color:${COLOR[cell.grp]}">${rhOn?"blood type "+t:"group "+t}</b>`;
   }
 }
-function clearKids(){tally={A:0,B:0,AB:0,O:0};born=0;$("baby").innerHTML="";}
+function clearKids(){tally={};born=0;$("baby").innerHTML="";}
+$("rhToggle").onchange=e=>{rhOn=e.target.checked;clearKids();render();};
 $("one").onclick=()=>{haveChild(true);renderTally();};
-$("twenty").onclick=()=>{for(let i=0;i<20;i++)haveChild(false);$("baby").innerHTML=`You now have <b>${born}</b> children. Compare the two bars for each group.`;renderTally();};
+$("twenty").onclick=()=>{for(let i=0;i<20;i++)haveChild(false);$("baby").innerHTML=`You now have <b>${born}</b> children. Compare the two bars for each ${rhOn?"blood type":"group"}.`;renderTally();};
 $("clear").onclick=()=>{clearKids();renderTally();};
 render();
 </script>
