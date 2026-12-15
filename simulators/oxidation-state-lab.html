@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oxidation state lab</title>
-<meta name="claude:search" content="An interactive chemistry simulator for working out oxidation states. Pick a molecule or ion, then step through it: see electronegativity, watch bonding electrons move to the more electronegative atom, and count each atom's oxidation state. A practice mode asks questions answered on a number line, and finished species are placed on an oxidation-state ladder.">
+<meta name="claude:search" content="An interactive chemistry simulator for working out oxidation states. Pick a molecule or ion, then step through it: see electronegativity, watch bonding electrons move to the more electronegative atom, and count each atom's oxidation state. A practice mode asks questions answered on a number line.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
 <style>
@@ -59,14 +59,14 @@ main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 40px}
 .stage{background:var(--panel);border-radius:18px;padding:16px;display:grid;gap:12px}
 .shead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
 .shead h2{font-size:clamp(30px,4vw,44px)}
-.ens{display:flex;flex-wrap:wrap;gap:6px;opacity:0;transition:opacity .4s}
-.ens.on{opacity:1}
-.ens span{background:var(--bg);border-radius:8px;padding:4px 10px;font-size:15px}
-.ens b{font-family:'Space Grotesk',Arial,sans-serif}
 svg#mol{width:100%;height:auto;max-height:420px;display:block;background:var(--bg);border-radius:14px}
 .bond{stroke:var(--soft);stroke-width:3;stroke-linecap:round}
 .atom circle{stroke:var(--ink);stroke-width:2}
 .atom text{font:700 19px 'Space Grotesk',Arial,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.atom text.en{font:600 14px Inter,Arial,sans-serif;opacity:0;transition:opacity .4s}
+.s1 .atom text.en{opacity:1}
+.atom text.sym{transition:transform .4s}
+.s1 .atom text.sym{transform:translateY(-7px)}
 .atom{cursor:pointer}
 .atom.sel circle,.atom:focus-visible circle{stroke:var(--acc);stroke-width:5}
 .atom:focus{outline:none}
@@ -98,7 +98,6 @@ svg#mol{width:100%;height:auto;max-height:420px;display:block;background:var(--b
     <div class="stage" id="stage">
       <div class="shead">
         <h2 id="name"></h2>
-        <div class="ens" id="ens"></div>
       </div>
       <svg id="mol" viewBox="0 0 600 360" role="img" aria-label="Structure diagram"></svg>
       <div class="ctrl">
@@ -111,8 +110,7 @@ svg#mol{width:100%;height:auto;max-height:420px;display:block;background:var(--b
     </div>
 
 <style>
-.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
-@media(max-width:980px){.res{grid-template-columns:minmax(0,1fr)}}
+.res{margin-top:20px;max-width:760px}
 .res h3{font-size:22px;margin-bottom:10px}
 table{width:100%;border-collapse:collapse}
 th{text-align:left;font-size:14px;color:var(--soft);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--line)}
@@ -120,25 +118,11 @@ td{padding:8px;border-bottom:1px solid var(--line);font-size:16px}
 td.os{font:700 22px 'Space Grotesk',Arial,sans-serif;color:var(--acc)}
 .sum{margin-top:10px;font-family:'Space Grotesk',Arial,sans-serif;font-size:18px}
 .empty{color:var(--soft)}
-.lad{display:grid;gap:8px}
-.lrow{display:grid;grid-template-columns:70px repeat(12,minmax(0,1fr));align-items:end;gap:2px}
-.lrow .el{font-weight:600;align-self:center}
-.cell{display:flex;flex-direction:column-reverse;align-items:center;gap:2px;min-height:34px;border-bottom:3px solid var(--line)}
-.cell span{font:500 12px 'Space Grotesk',Arial,sans-serif;background:var(--teal);color:#fff;border-radius:5px;padding:1px 3px;white-space:nowrap}
-:root[data-theme=dark] .cell span{color:#0F1621}
-.axis{display:grid;grid-template-columns:70px repeat(12,minmax(0,1fr));gap:2px;font:700 14px 'Space Grotesk',Arial,sans-serif;text-align:center}
-.lfoot{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:var(--soft);font-size:14px;flex-wrap:wrap}
-.lfoot button{border:1px solid var(--line);background:var(--panel);border-radius:8px;min-height:36px;padding:4px 12px}
 </style>
     <div class="res">
       <div>
         <h3>Count the electrons</h3>
         <div id="tab"></div>
-      </div>
-      <div>
-        <h3>Oxidation-state ladder</h3>
-        <div class="lad" id="lad"></div>
-        <div class="lfoot"><span>Finish step 3 for a nitrogen, sulfur or carbon species to place it here.</span><button id="clr">Clear ladder</button></div>
       </div>
     </div>
   </div>
@@ -222,7 +206,7 @@ const S=[
 {id:'cr2o7m',g:'Oxyanions and metals',f:'Cr2O7',q:-2,t:'Cr',a:[['Cr',190,170],['Cr',410,170],['O',300,235],['O',190,58],['O',78,200],['O',190,290,-1],['O',410,58],['O',522,200],['O',410,290,-1]],b:[[0,2,1],[1,2,1],[0,3,2],[0,4,2],[0,5,1],[1,6,2],[1,7,2],[1,8,1]],n:'Both Cr atoms are +6. Oxidation states are per atom, so the answer is +6, not +12.'}
 ];
 //END-DATA
-const R=27;
+const R=31;
 const sg=n=>n>0?'+'+n:n<0?'−'+(-n):'0';
 const fr=v=>{if(Number.isInteger(v))return sg(v);for(let d=2;d<=8;d++){const n=Math.round(v*d);if(Math.abs(n/d-v)<1e-9){const s=n<0?'−':'+';return d==2&&Math.abs(n)==1?s+'½':s+Math.abs(n)+'/'+d}}return v.toFixed(2)};
 const fmt=(f,q)=>f.replace(/([A-Za-z)])(\d+)/g,'$1<sub>$2</sub>')+(q?'<sup>'+(Math.abs(q)>1?Math.abs(q):'')+(q>0?'+':'−')+'</sup>':'');
@@ -247,9 +231,6 @@ if(typeof document!=='undefined'){
 const $=id=>document.getElementById(id);
 const byId=Object.fromEntries(S.map(s=>[s.id,s]));
 let cur=byId.so4m,stage=0,sel=-1,dots=[];
-let ladder={};
-try{ladder=JSON.parse(localStorage.getItem('oxlab-ladder')||'{}')}catch(e){ladder={}}
-const saveL=()=>{try{localStorage.setItem('oxlab-ladder',JSON.stringify(ladder))}catch(e){}};
 
 const groups=[...new Set(S.map(s=>s.g))];
 $('pick').innerHTML=groups.map(g=>`<div class="grp"><h3>${g}</h3><div class="chips">${S.filter(s=>s.g==g).map(s=>`<button data-id="${s.id}" aria-pressed="false">${fmt(s.f,s.q)}</button>`).join('')}</div></div>`).join('');
@@ -294,7 +275,7 @@ function build(){
       (n==2?[-1,1]:[0]).forEach(e=>{const q=[cx+tx*e*5,cy+ty*e*5];dots.push({k:'lp',p0:q,p2:q,ow:i})});
     }
     const [fill,tc]=COL[a.el]||['#999','#fff'];
-    atoms+=`<g class="atom${i==sel?' sel':''}" data-i="${i}" tabindex="0" role="button" aria-label="${a.el} atom"><circle cx="${a.x}" cy="${a.y}" r="${R}" fill="${fill}"/><text x="${a.x}" y="${a.y}" fill="${tc}">${a.el}</text></g>`;
+    atoms+=`<g class="atom${i==sel?' sel':''}" data-i="${i}" tabindex="0" role="button" aria-label="${a.el} atom"><circle cx="${a.x}" cy="${a.y}" r="${R}" fill="${fill}"/><text class="sym" x="${a.x}" y="${a.y}" fill="${tc}">${a.el}</text><text class="en" x="${a.x}" y="${a.y+11}" fill="${tc}">${EN[a.el].toFixed(1)}</text></g>`;
     const bx=a.x+Math.cos(bA)*(R+24),by=a.y+Math.sin(bA)*(R+22);
     badges+=`<g class="badge"><rect x="${bx-22}" y="${by-14}" width="44" height="28" rx="8"/><text x="${bx}" y="${by}">${sg(a.os)}</text></g>`;
   });
@@ -310,6 +291,7 @@ function place(now){
     c.classList.toggle('own',stage>=2&&d.ow==sel);
     if(now){c.getBoundingClientRect();c.style.transition=''}
   });
+  $('mol').classList.toggle('s1',stage>=1);
   $('mol').classList.toggle('s3',stage>=3);
   $('mol').querySelectorAll('.atom').forEach(g=>g.classList.toggle('sel',+g.dataset.i==sel));
 }
@@ -317,8 +299,6 @@ function load(s,st){
   cur=s;stage=st;sel=-1;
   document.querySelectorAll('#pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id==s.id));
   $('name').innerHTML=fmt(s.f,s.q);
-  const els=order(s.f);
-  $('ens').innerHTML=els.map(e=>`<span>${e} <b>${EN[e].toFixed(1)}</b></span>`).join('');
   build();update();
 }
 function bondSummary(){
@@ -328,21 +308,18 @@ function bondSummary(){
 }
 function update(){
   const A=calc(cur),s=cur;
-  $('ens').classList.toggle('on',stage>=1);
   $('steps').querySelectorAll('span').forEach((x,k)=>x.classList.toggle('on',k<=stage));
   $('back').disabled=stage==0;$('next').disabled=stage==3;
   $('next').textContent=['Show electronegativity','Assign the electrons','Count the electrons','Done'][stage];
   let h='';
   if(stage==0)h=`<p>A Lewis structure of ${fmt(s.f,s.q)}. Orange dots are bonding electrons; grey dots are lone-pair electrons.</p><p>Step 1 shows which atom in each bond is more electronegative.</p>`;
-  if(stage==1)h=`<p>Electronegativity values from the data booklet are shown above. In each bond, the more electronegative atom will take both electrons:</p>`+bondSummary().map(x=>`<p>• ${x}</p>`).join('');
+  if(stage==1)h=`<p>Each atom now shows its electronegativity from the data booklet. In each bond, the more electronegative atom will take both electrons:</p>`+bondSummary().map(x=>`<p>• ${x}</p>`).join('');
   if(stage==2)h=`<p>Each bonding pair has moved to its more electronegative atom. Pairs between identical atoms split one each.</p><p>Click any atom to highlight the electrons it now owns.</p>`;
   if(stage==3)h=`<p>Oxidation state = valence electrons − electrons owned. Each atom's value is shown on the diagram and counted below.</p>`;
   if(sel>=0&&stage>=2){const a=A[sel],fromB=a.asg-a.L;h+=`<p><b>${a.el}</b> owns ${a.asg} electrons (${a.L} non-bonding + ${fromB} from bonds). It has ${V[a.el]} valence electrons, so ${V[a.el]} − ${a.asg} = <b>${sg(a.os)}</b>.</p>`}
   if(s.n&&stage>=2)h+=`<p class="note">${s.n}</p>`;
   $('say').innerHTML=h;
   table(A);
-  if(stage==3&&['N','S','C'].includes(s.t)){const v=avg(s,A)[s.t].v;(ladder[s.t]??={})[s.id]=v;saveL()}
-  drawLadder();
 }
 function table(A){
   if(stage<3){$('tab').innerHTML=`<p class="empty">Reach step 3 to count the electrons for ${fmt(cur.f,cur.q)}.</p>`;return}
@@ -353,14 +330,9 @@ function table(A){
   const tot=A.reduce((t,a)=>t+a.os,0);
   $('tab').innerHTML=`<table><thead><tr><th>Atom</th><th>Valence e⁻</th><th>Owned e⁻</th><th>Oxidation state</th></tr></thead><tbody>${R2.map(r=>`<tr><td>${r.el}${r.k>1?' ×'+r.k:''}</td><td>${V[r.el]}</td><td>${r.asg}</td><td class="os">${sg(r.os)}</td></tr>`).join('')}</tbody></table><p class="sum">Check: ${terms} = ${sg(tot)}, the charge on ${fmt(cur.f,cur.q)} ${tot==cur.q?'✓':''}</p>`;
 }
-function drawLadder(){
-  const vals=[-4,-3,-2,-1,0,1,2,3,4,5,6,7],names={N:'Nitrogen',S:'Sulfur',C:'Carbon'};
-  $('lad').innerHTML=['N','S','C'].map(e=>`<div class="lrow"><span class="el">${names[e]}</span>${vals.map(v=>`<div class="cell">${Object.entries(ladder[e]||{}).filter(([,x])=>Math.round(x)==v&&Number.isInteger(x)).map(([id])=>`<span>${fmt(byId[id].f,byId[id].q)}</span>`).join('')}</div>`).join('')}</div>`).join('')+`<div class="axis"><span></span>${vals.map(v=>`<span>${sg(v)}</span>`).join('')}</div>`;
-}
 $('next').onclick=()=>{if(stage<3){stage++;place(false);update()}};
 $('back').onclick=()=>{if(stage>0){stage--;if(stage<2)sel=-1;place(false);update()}};
 $('reset').onclick=()=>{stage=0;sel=-1;place(false);update()};
-$('clr').onclick=()=>{ladder={};saveL();drawLadder()};
 const pickAtom=g=>{if(!g)return;if(stage<2){stage=2}sel=+g.dataset.i;place(false);update()};
 $('mol').addEventListener('click',e=>pickAtom(e.target.closest('.atom')));
 $('mol').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pickAtom(e.target.closest('.atom'))}});
@@ -397,7 +369,7 @@ $('nl').addEventListener('click',e=>{
 $('nq').onclick=newQ;
 $('see').onclick=()=>{show('book');load(pq,3)};
 
-drawLadder();load(cur,0);newQ();
+load(cur,0);newQ();
 }
 }
 </script>
