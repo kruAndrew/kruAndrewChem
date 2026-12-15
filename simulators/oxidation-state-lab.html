@@ -38,7 +38,7 @@ header .back:hover{color:#fff;text-decoration:underline}
   <div class="top">
     <a class="back" href="../index.html#simulators">← Back to the Chemistry Hub</a>
     <h1>Oxidation state lab</h1>
-    <p>IB Chemistry S3.1.6 · give every bonding pair to the more electronegative atom, then count</p>
+    <p>IB Chemistry S3.1.6 · give every bonding pair to the more electronegative atom, then find each atom's charge</p>
   </div>
   <div class="tabs" role="tablist">
     <button id="tab-book" role="tab" aria-selected="true" aria-controls="book">Electron bookkeeping</button>
@@ -121,7 +121,7 @@ td.os{font:700 22px 'Space Grotesk',Arial,sans-serif;color:var(--acc)}
 </style>
     <div class="res">
       <div>
-        <h3>Count the electrons</h3>
+        <h3>Charge on each atom</h3>
         <div id="tab"></div>
       </div>
     </div>
@@ -310,25 +310,25 @@ function update(){
   const A=calc(cur),s=cur;
   $('steps').querySelectorAll('span').forEach((x,k)=>x.classList.toggle('on',k<=stage));
   $('back').disabled=stage==0;$('next').disabled=stage==3;
-  $('next').textContent=['Show electronegativity','Assign the electrons','Count the electrons','Done'][stage];
+  $('next').textContent=['Show electronegativity','Assign the electrons','Find each atom\'s charge','Done'][stage];
   let h='';
   if(stage==0)h=`<p>A Lewis structure of ${fmt(s.f,s.q)}. Orange dots are bonding electrons; grey dots are lone-pair electrons.</p><p>Step 1 shows which atom in each bond is more electronegative.</p>`;
   if(stage==1)h=`<p>Each atom now shows its electronegativity from the data booklet. In each bond, the more electronegative atom will take both electrons:</p>`+bondSummary().map(x=>`<p>• ${x}</p>`).join('');
   if(stage==2)h=`<p>Each bonding pair has moved to its more electronegative atom. Pairs between identical atoms split one each.</p><p>Click any atom to highlight the electrons it now owns.</p>`;
-  if(stage==3)h=`<p>Oxidation state = valence electrons − electrons owned. Each atom's value is shown on the diagram and counted below.</p>`;
+  if(stage==3)h=`<p>Each atom's oxidation state is the charge it would have if every bond were ionic: valence electrons − electrons owned. An atom that owns more electrons than it started with is negative; one that owns fewer is positive.</p>`;
   if(sel>=0&&stage>=2){const a=A[sel],fromB=a.asg-a.L;h+=`<p><b>${a.el}</b> owns ${a.asg} electrons (${a.L} non-bonding + ${fromB} from bonds). It has ${V[a.el]} valence electrons, so ${V[a.el]} − ${a.asg} = <b>${sg(a.os)}</b>.</p>`}
   if(s.n&&stage>=2)h+=`<p class="note">${s.n}</p>`;
   $('say').innerHTML=h;
   table(A);
 }
 function table(A){
-  if(stage<3){$('tab').innerHTML=`<p class="empty">Reach step 3 to count the electrons for ${fmt(cur.f,cur.q)}.</p>`;return}
+  if(stage<3){$('tab').innerHTML=`<p class="empty">Reach step 3 to see the charge on each atom in ${fmt(cur.f,cur.q)}.</p>`;return}
   const rows=new Map();
   A.forEach(a=>{const k=a.el+'|'+a.os+'|'+a.asg;rows.has(k)?rows.get(k).k++:rows.set(k,{...a,k:1})});
   const R2=[...rows.values()];
   const terms=R2.map(r=>`${r.k}(${sg(r.os)})`).join(' + ');
   const tot=A.reduce((t,a)=>t+a.os,0);
-  $('tab').innerHTML=`<table><thead><tr><th>Atom</th><th>Valence e⁻</th><th>Owned e⁻</th><th>Oxidation state</th></tr></thead><tbody>${R2.map(r=>`<tr><td>${r.el}${r.k>1?' ×'+r.k:''}</td><td>${V[r.el]}</td><td>${r.asg}</td><td class="os">${sg(r.os)}</td></tr>`).join('')}</tbody></table><p class="sum">Check: ${terms} = ${sg(tot)}, the charge on ${fmt(cur.f,cur.q)} ${tot==cur.q?'✓':''}</p>`;
+  $('tab').innerHTML=`<table><thead><tr><th>Atom</th><th>Valence e⁻</th><th>Owned e⁻</th><th>Charge (oxidation state)</th></tr></thead><tbody>${R2.map(r=>`<tr><td>${r.el}${r.k>1?' ×'+r.k:''}</td><td>${V[r.el]}</td><td>${r.asg}</td><td class="os">${sg(r.os)}</td></tr>`).join('')}</tbody></table><p class="sum">Check: ${terms} = ${sg(tot)}, the charge on ${fmt(cur.f,cur.q)} ${tot==cur.q?'✓':''}</p>`;
 }
 $('next').onclick=()=>{if(stage<3){stage++;place(false);update()}};
 $('back').onclick=()=>{if(stage>0){stage--;if(stage<2)sel=-1;place(false);update()}};
